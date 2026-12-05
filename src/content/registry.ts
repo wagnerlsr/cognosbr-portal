@@ -1,7 +1,12 @@
 import type { ReactNode } from 'react'
 
 import { arquiteturaContent } from './arquitetura'
+import { backendContent } from './backend'
+import { dadosContent } from './dados'
+import { devopsContent } from './devops'
+import { frontendContent } from './frontend'
 import { iaContent } from './ia'
+import { integracoesContent } from './integracoes'
 import { mensageriaContent } from './mensageria'
 
 /**
@@ -13,6 +18,11 @@ const contentByDomain: Record<string, Record<string, ReactNode>> = {
   ia: iaContent,
   mensageria: mensageriaContent,
   arquitetura: arquiteturaContent,
+  backend: backendContent,
+  frontend: frontendContent,
+  dados: dadosContent,
+  devops: devopsContent,
+  integracoes: integracoesContent,
 }
 
 export function getTopicContent(
