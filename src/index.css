@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+/*
+  Tema da marca (Tailwind v4 — configuração via CSS).
+  As cores viram utilitários automaticamente: bg-brand, text-brand-400, etc.
+  Quando chegar o logo, ajustamos os tons de "brand" pra bater com ele.
+*/
+@theme {
+  --font-sans: 'Inter', system-ui, 'Segoe UI', Roboto, sans-serif;
+
+  /* Roxo/violeta — cor principal (lado esquerdo do logo) */
+  --color-brand-50: #f5f3ff;
+  --color-brand-100: #ede9fe;
+  --color-brand-300: #c4b5fd;
+  --color-brand-400: #a78bfa;
+  --color-brand-500: #8b5cf6;
+  --color-brand-600: #7c3aed;
+  --color-brand-700: #6d28d9;
+
+  /* Laranja/coral — cor de destaque (lado direito do logo) */
+  --color-accent-300: #fdba74;
+  --color-accent-400: #fb923c;
+  --color-accent-500: #f97316;
+  --color-accent-600: #ea580c;
+
+  /* Fundo escuro (base do site, igual ao fundo do logo) */
+  --color-ink-900: #0a0810;
+  --color-ink-800: #141019;
+  --color-ink-700: #1e1726;
+  --color-ink-600: #2a2033;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--color-ink-900);
+  color: #cbd5e1;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
