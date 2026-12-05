@@ -231,10 +231,10 @@ export const iaContent: Record<string, ReactNode> = {
             <><Term>Na nuvem (assíncrono):</Term> agentes resolvendo itens do backlog sozinhos, com revisão depois.</>,
           ]}
         />
-        <Callout variant="tip" title="É exatamente o que fazemos aqui">
-          Quando você conversa comigo no Claude Code, eu planejo, edito arquivos, rodo comandos e
-          testo num loop usando ferramentas. Isso é um agente de código. A novidade corporativa é
-          escalar isso: vários agentes, em paralelo, com governança.
+        <Callout variant="tip" title="Da teoria à prática">
+          Um assistente de código moderno (Claude Code, GitHub Copilot, Cursor) é um agente: planeja,
+          edita arquivos, roda comandos e testa num loop usando ferramentas. A novidade nas empresas
+          é escalar isso — vários agentes em paralelo, com governança.
         </Callout>
       </Section>
     </>
@@ -265,9 +265,10 @@ export const iaContent: Record<string, ReactNode> = {
         />
       </Section>
 
-      <Callout variant="info" title="Exemplo vivo">
-        Esta nossa sessão usa MCP: eu falo com servidores do WebStorm, de documentos e de artefatos
-        por esse protocolo para ler código, editar e publicar.
+      <Callout variant="info" title="Na prática">
+        Assistentes de código modernos usam MCP para se conectar a servidores que expõem o editor
+        (IDE), bancos de dados, o navegador ou sistemas de documentos — lendo código, editando
+        arquivos e executando ações por um protocolo único.
       </Callout>
     </>
   ),
@@ -302,14 +303,14 @@ export const iaContent: Record<string, ReactNode> = {
     <>
       <Lead>
         LLMOps é levar aplicações de LLM para produção com disciplina: versionar, testar, implantar e
-        monitorar. Respondendo à sua dúvida direta — sim, a espinha dorsal é o mesmo CI/CD que você
-        já usa em Java; o que muda é <Term>o que</Term> você versiona e <Term>como</Term> testa.
+        monitorar. A espinha dorsal é a mesma de um pipeline de software tradicional (CI/CD); o que
+        muda é <Term>o que</Term> se versiona e <Term>como</Term> se testa.
       </Lead>
 
       <Section title="É igual ao pipeline de uma aplicação Java?">
         <Compare
           left={{
-            title: 'Igual ao que você já faz',
+            title: 'Como num pipeline tradicional',
             items: [
               'Git como fonte da verdade.',
               'CI/CD automatizado (Jenkins, GitLab CI…).',
@@ -513,16 +514,17 @@ export const iaContent: Record<string, ReactNode> = {
         </Callout>
       </Section>
 
-      <Section title="É o que a gente faz aqui?">
+      <Section title="Na prática, como funciona">
         <P>
-          Em essência, sim. Você me dá o objetivo, eu planejo, implemento e testo num loop usando
-          ferramentas (ler/editar arquivos, rodar comandos). A diferença do SDD “formal” é tornar a
-          especificação um artefato escrito e versionado antes de codar — o que ajuda em time e em
-          projeto grande.
+          Na forma mais simples, o desenvolvedor descreve o objetivo e o agente planeja, implementa e
+          testa num loop usando ferramentas (ler e editar arquivos, rodar comandos). O SDD acrescenta
+          rigor: transforma a especificação num artefato escrito e versionado antes de codar — o que
+          ajuda especialmente em time e em projetos grandes.
         </P>
-        <Callout variant="tip" title="Para entrevistas">
-          Saber nomear isso vale tanto quanto fazer: “programação assistida por agentes”,
-          “desenvolvimento agêntico” e “SDD” são exatamente os termos que as vagas estão pedindo.
+        <Callout variant="info" title="Terminologia">
+          “Programação assistida por agentes”, “desenvolvimento agêntico” e “SDD” descrevem variações
+          do mesmo movimento: colocar agentes de IA no centro do ciclo de desenvolvimento, de forma
+          estruturada.
         </Callout>
       </Section>
     </>
@@ -553,9 +555,9 @@ export const iaContent: Record<string, ReactNode> = {
         </P>
       </Section>
 
-      <Callout variant="info" title="Por que aparece tanto no setor financeiro">
+      <Callout variant="info" title="Por que o setor financeiro utiliza tanto">
         Os dados ficam na sua conta AWS, com a governança e o compliance que bancos exigem — por isso
-        várias vagas de IA em finanças pedem Bedrock.
+        várias empresas em finanças pedem Bedrock.
       </Callout>
     </>
   ),

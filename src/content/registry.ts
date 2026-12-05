@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 
+import { arquiteturaContent } from './arquitetura'
 import { iaContent } from './ia'
+import { mensageriaContent } from './mensageria'
 
 /**
  * Registro central de conteúdo por domínio.
@@ -9,6 +11,8 @@ import { iaContent } from './ia'
  */
 const contentByDomain: Record<string, Record<string, ReactNode>> = {
   ia: iaContent,
+  mensageria: mensageriaContent,
+  arquitetura: arquiteturaContent,
 }
 
 export function getTopicContent(
