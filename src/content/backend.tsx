@@ -1,7 +1,16 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
-import { Bullets, Callout, Flow, Lead, P, Section, Term } from '@/components/content/Content'
+import {
+  Bullets,
+  Callout,
+  Compare,
+  Flow,
+  Lead,
+  P,
+  Section,
+  Term,
+} from '@/components/content/Content'
 
 /** Conteúdo da seção Back-end. Chave = slug do tópico. Texto didático, 3ª pessoa. */
 export const backendContent: Record<string, ReactNode> = {
@@ -26,8 +35,9 @@ export const backendContent: Record<string, ReactNode> = {
       </Section>
 
       <Callout variant="info" title="Onde ganha (e onde não)">
-        Brilha em alta concorrência de I/O (muitas chamadas a banco, APIs, filas) com código legível.
-        Não acelera trabalho de CPU puro — para isso, o limite continua sendo o número de núcleos.
+        Brilha em alta concorrência de I/O (muitas chamadas a banco, APIs, filas) com código
+        legível. Não acelera trabalho de CPU puro — para isso, o limite continua sendo o número de
+        núcleos.
       </Callout>
     </>
   ),
@@ -35,8 +45,8 @@ export const backendContent: Record<string, ReactNode> = {
   spring: (
     <>
       <Lead>
-        Spring Boot 3 é o padrão de fato para back-end em Java: convenção sobre configuração, servidor
-        embarcado, injeção de dependência e acesso a dados — tudo pronto para subir rápido.
+        Spring Boot 3 é o padrão de fato para back-end em Java: convenção sobre configuração,
+        servidor embarcado, injeção de dependência e acesso a dados — tudo pronto para subir rápido.
       </Lead>
 
       <Section title="Spring Boot">
@@ -53,8 +63,8 @@ export const backendContent: Record<string, ReactNode> = {
       <Section title="Spring Batch">
         <P>
           Framework para processamento em lote robusto. Um <Term>Job</Term> é feito de{' '}
-          <Term>Steps</Term>, e cada step processa em blocos (chunks) com um leitor, um processador e
-          um escritor:
+          <Term>Steps</Term>, e cada step processa em blocos (chunks) com um leitor, um processador
+          e um escritor:
         </P>
         <Flow
           steps={[
@@ -100,15 +110,16 @@ export const backendContent: Record<string, ReactNode> = {
   'rails-migracao': (
     <>
       <Lead>
-        Ruby on Rails é um framework full-stack muito produtivo (convenção sobre configuração). Várias
-        empresas migram de Rails para TypeScript/Node em busca de tipagem, performance e um ecossistema
-        único entre front e back.
+        Ruby on Rails é um framework full-stack muito produtivo (convenção sobre configuração).
+        Várias empresas migram de Rails para TypeScript/Node em busca de tipagem, performance e um
+        ecossistema único entre front e back.
       </Lead>
 
       <Section title="Estratégia de migração">
         <P>
-          O caminho seguro não é reescrever tudo de uma vez. Define-se a ordem de migração, os padrões
-          dos novos serviços e como as duas stacks convivem durante a transição — serviço por serviço.
+          O caminho seguro não é reescrever tudo de uma vez. Define-se a ordem de migração, os
+          padrões dos novos serviços e como as duas stacks convivem durante a transição — serviço
+          por serviço.
         </P>
         <Callout variant="info" title="Mesmo princípio">
           É o padrão Strangler Fig aplicado a linguagens, detalhado em{' '}
@@ -127,8 +138,8 @@ export const backendContent: Record<string, ReactNode> = {
   'apis-rest': (
     <>
       <Lead>
-        REST é o estilo dominante de API HTTP: recursos identificados por URL e manipulados por verbos
-        (GET, POST, PUT, PATCH, DELETE), de forma stateless (cada requisição é independente).
+        REST é o estilo dominante de API HTTP: recursos identificados por URL e manipulados por
+        verbos (GET, POST, PUT, PATCH, DELETE), de forma stateless (cada requisição é independente).
       </Lead>
 
       <Section title="Fundamentos">
@@ -214,8 +225,8 @@ export const backendContent: Record<string, ReactNode> = {
       </Section>
 
       <Callout variant="info" title="Divisão de papéis">
-        Control-M é o “maestro” que decide quando e em que ordem; uma ferramenta como Spring Batch faz
-        o trabalho pesado de cada job.
+        Control-M é o “maestro” que decide quando e em que ordem; uma ferramenta como Spring Batch
+        faz o trabalho pesado de cada job.
       </Callout>
     </>
   ),
@@ -246,8 +257,9 @@ export const backendContent: Record<string, ReactNode> = {
 
       <Section title="Cuidados">
         <P>
-          Invalidação é um dos problemas difíceis da computação: manter cache e banco coerentes exige
-          critério. Atenção também ao “stampede” (muitos misses ao mesmo tempo recaindo no banco).
+          Invalidação é um dos problemas difíceis da computação: manter cache e banco coerentes
+          exige critério. Atenção também ao “stampede” (muitos misses ao mesmo tempo recaindo no
+          banco).
         </P>
         <Callout variant="info" title="Além de cache">
           Redis também serve para locks distribuídos, rate limiting e filas simples — mas o uso
@@ -308,8 +320,8 @@ export const backendContent: Record<string, ReactNode> = {
   multithread: (
     <>
       <Lead>
-        Multithread é executar vários fluxos ao mesmo tempo no mesmo processo, compartilhando memória.
-        Aproveita múltiplos núcleos, mas abre a porta para bugs de concorrência.
+        Multithread é executar vários fluxos ao mesmo tempo no mesmo processo, compartilhando
+        memória. Aproveita múltiplos núcleos, mas abre a porta para bugs de concorrência.
       </Lead>
 
       <Section title="Os perigos clássicos">
@@ -334,6 +346,149 @@ export const backendContent: Record<string, ReactNode> = {
         Compartilhe o mínimo de estado mutável. Prefira imutabilidade e estruturas thread-safe. No
         Java 21, virtual threads mudam a escala de I/O, mas as regras de concorrência continuam
         valendo.
+      </Callout>
+    </>
+  ),
+
+  'cache-aside': (
+    <>
+      <Lead>
+        Cache-aside (ou <Term>lazy loading</Term>) é o padrão de cache mais comum: a aplicação
+        consulta o cache primeiro; se não achar, busca no banco e guarda no cache para a próxima
+        vez.
+      </Lead>
+
+      <Section title="O fluxo">
+        <Flow
+          steps={[
+            { title: 'Lê do cache', desc: 'tem? (hit)' },
+            { title: 'Miss', desc: 'busca no banco' },
+            { title: 'Popula o cache', desc: 'com TTL' },
+            { title: 'Responde', desc: 'e acelera a próxima' },
+          ]}
+        />
+        <P>
+          O cache fica <Term>ao lado</Term> (aside) do banco: quem orquestra é a aplicação, não o
+          cache. Resolve o gargalo clássico de um banco bombardeado por consultas repetidas pelos
+          mesmos dados — sem trocar o banco nem fazer upgrade de hardware.
+        </P>
+      </Section>
+
+      <Section title="Invalidação: a parte difícil">
+        <P>O dado em cache pode ficar velho quando o banco muda. As duas defesas se somam:</P>
+        <Bullets
+          items={[
+            <>
+              <Term>TTL</Term> (expiração por tempo): simples e limita o quão desatualizado o dado
+              fica.
+            </>,
+            <>
+              <Term>Invalidação na escrita:</Term> ao atualizar o banco, remove/atualiza a chave no
+              cache.
+            </>,
+            'Atenção ao cache stampede: muitas chaves expirando juntas derrubam o banco de uma vez.',
+          ]}
+        />
+        <Callout variant="warn" title="Trade-off">
+          Cache troca consistência imediata por performance. Para dados que podem estar levemente
+          desatualizados (catálogo, perfil), é ideal. Para saldo/estoque crítico, cuidado com o que
+          se cacheia.
+        </Callout>
+      </Section>
+    </>
+  ),
+
+  sse: (
+    <>
+      <Lead>
+        Server-Sent Events (SSE) é um canal <Term>unidirecional</Term> servidor → cliente sobre
+        HTTP: o navegador abre uma conexão e o servidor vai <Term>empurrando</Term> eventos conforme
+        eles acontecem, sem o cliente ficar perguntando (polling).
+      </Lead>
+
+      <Section title="Para que serve">
+        <P>
+          É o que está por trás da resposta do ChatGPT aparecendo palavra por palavra, de dashboards
+          que se atualizam sozinhos e de feeds de status em tempo real. Sempre que o fluxo é{' '}
+          <Term>só do servidor para a tela</Term>, SSE resolve com simplicidade.
+        </P>
+      </Section>
+
+      <Section title="SSE x WebSocket">
+        <Compare
+          left={{
+            title: 'SSE',
+            items: [
+              'Unidirecional (servidor → cliente).',
+              'HTTP puro; reconexão automática no protocolo.',
+              'Simples de implementar e passar em proxy/firewall.',
+            ],
+          }}
+          right={{
+            title: 'WebSocket',
+            items: [
+              'Bidirecional (chat, jogos, colaboração).',
+              'Protocolo próprio (upgrade da conexão).',
+              'Mais poderoso, porém mais complexo de operar.',
+            ],
+          }}
+        />
+        <Callout variant="tip" title="Escolha pelo sentido do dado">
+          Se o cliente só precisa receber atualizações, SSE costuma ser a escolha mais enxuta.
+          WebSocket entra quando o cliente também precisa enviar em tempo real.
+        </Callout>
+      </Section>
+
+      <Section title="Escalando SSE">
+        <P>
+          Cada cliente mantém uma conexão aberta. Com muitos serviços e réplicas, usa-se um{' '}
+          <Term>Redis</Term> (pub/sub) para distribuir os eventos entre as instâncias, de modo que
+          qualquer réplica consiga notificar qualquer cliente conectado a ela.
+        </P>
+      </Section>
+    </>
+  ),
+
+  senhas: (
+    <>
+      <Lead>
+        Guardar senha com segurança não é “aplicar um hash”. É usar um <Term>hash de senha</Term>{' '}
+        certo, com <Term>sal</Term>, de forma que, mesmo se o banco vazar, quebrar as senhas seja
+        inviável.
+      </Lead>
+
+      <Section title="A escada do errado ao certo">
+        <Bullets
+          items={[
+            'Texto puro: nunca. Vazou o banco, vazou tudo.',
+            'Hash rápido (MD5/SHA-256): quebrável em massa com rainbow tables e GPU.',
+            'Hash + sal único por usuário: derruba rainbow tables e impede senhas iguais gerarem o mesmo hash.',
+            'Hash lento de senha (bcrypt, scrypt, Argon2): feito de propósito para ser caro de calcular.',
+          ]}
+        />
+      </Section>
+
+      <Section title="Por que “lento” é bom aqui">
+        <P>
+          Um algoritmo de propósito lento e com custo ajustável torna cada tentativa cara para o
+          atacante. O <Term>sal</Term> (valor aleatório por usuário, guardado junto) garante que
+          duas senhas iguais virem hashes diferentes. Um <Term>pepper</Term> (segredo fora do banco)
+          soma mais uma barreira.
+        </P>
+        <Flow
+          steps={[
+            { title: 'Senha', desc: 'do usuário' },
+            { title: '+ sal', desc: 'aleatório por conta' },
+            { title: 'Argon2/bcrypt', desc: 'hash lento e ajustável' },
+            { title: 'Guarda hash+sal', desc: 'nunca a senha' },
+          ]}
+        />
+      </Section>
+
+      <Callout variant="tip" title="Regra prática">
+        Use a função de hash de senha da plataforma (Argon2id ou bcrypt), com sal por usuário e
+        custo calibrado. Nunca invente criptografia própria, e nunca use hash de propósito rápido
+        para senha.
       </Callout>
     </>
   ),

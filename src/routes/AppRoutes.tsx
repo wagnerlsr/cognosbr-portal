@@ -6,6 +6,7 @@ import { DomainPage } from '@/pages/Conhecimentos/DomainPage'
 import { TopicPage } from '@/pages/Conhecimentos/TopicPage'
 import { Contato } from '@/pages/Contato/Contato'
 import { Home } from '@/pages/Home/Home'
+import { Kit } from '@/pages/Kit/Kit'
 import { NotFound } from '@/pages/NotFound'
 import { Portfolio } from '@/pages/Portfolio/Portfolio'
 
@@ -22,6 +23,7 @@ export function AppRoutes() {
           <Route path="/conhecimentos" element={<Conhecimentos />} />
           <Route path="/conhecimentos/:slug" element={<DomainPage />} />
           <Route path="/conhecimentos/:slug/:topic" element={<TopicPage />} />
+          <Route path="/kit" element={<Kit />} />
           <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/contato" element={<Contato />} />
           <Route path="*" element={<NotFound />} />

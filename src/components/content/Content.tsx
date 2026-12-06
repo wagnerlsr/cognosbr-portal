@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { PropsWithChildren, ReactNode } from 'react'
 
 /** Blocos de conteúdo reutilizáveis para as páginas de conhecimento. */
@@ -119,4 +120,52 @@ export function Compare({ left, right }: { left: CompareColumn; right: CompareCo
 /** Termo com destaque inline. */
 export function Term({ children }: PropsWithChildren) {
   return <strong className="font-semibold text-slate-200">{children}</strong>
+}
+
+export interface SwitchOption {
+  key: string
+  label: string
+  sub?: string
+  content: ReactNode
+}
+
+/**
+ * Alternador: botões no topo (um por opção) que revelam o conteúdo da opção
+ * selecionada logo abaixo. Útil para comparar abordagens mostrando o desenho e
+ * os detalhes de uma por vez (ex.: orquestração x coreografia).
+ */
+export function Switcher({ options }: { options: SwitchOption[] }) {
+  const [activeKey, setActiveKey] = useState(options[0]?.key)
+  const active = options.find((o) => o.key === activeKey) ?? options[0]
+
+  return (
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2">
+        {options.map((option) => {
+          const on = option.key === active?.key
+          return (
+            <button
+              key={option.key}
+              type="button"
+              onClick={() => setActiveKey(option.key)}
+              aria-pressed={on}
+              className={`rounded-xl border px-5 py-4 text-left transition ${
+                on
+                  ? 'border-brand-500 bg-brand-500/10'
+                  : 'border-white/10 bg-ink-800 hover:border-white/25'
+              }`}
+            >
+              <p className={`font-semibold ${on ? 'text-white' : 'text-slate-300'}`}>
+                {option.label}
+              </p>
+              {option.sub && (
+                <p className="mt-1 text-sm leading-relaxed text-slate-400">{option.sub}</p>
+              )}
+            </button>
+          )
+        })}
+      </div>
+      <div className="space-y-4">{active?.content}</div>
+    </div>
+  )
 }

@@ -1,6 +1,18 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
-import { Bullets, Callout, Flow, Lead, P, Section, Term } from '@/components/content/Content'
+import {
+  Bullets,
+  Callout,
+  Compare,
+  Flow,
+  Lead,
+  P,
+  Section,
+  Term,
+} from '@/components/content/Content'
+
+const brandLink = 'font-medium text-brand-400 hover:text-brand-300'
 
 /** Conteúdo da seção Dados & Busca. Chave = slug do tópico. Texto didático, 3ª pessoa. */
 export const dadosContent: Record<string, ReactNode> = {
@@ -15,8 +27,8 @@ export const dadosContent: Record<string, ReactNode> = {
       <Section title="Índices">
         <P>
           Índice é a estrutura que acelera a busca — ao custo de espaço e de escrita um pouco mais
-          lenta. Escolher o tipo certo é o que separa uma query instantânea de uma que varre a tabela
-          inteira.
+          lenta. Escolher o tipo certo é o que separa uma query instantânea de uma que varre a
+          tabela inteira.
         </P>
         <Bullets
           items={[
@@ -42,8 +54,8 @@ export const dadosContent: Record<string, ReactNode> = {
           ]}
         />
         <Callout variant="tip" title="Dica de ouro">
-          Índice faltando (ou errado) é a causa número um de query lenta. Use EXPLAIN ANALYZE para ver
-          o plano real de execução antes de otimizar no escuro.
+          Índice faltando (ou errado) é a causa número um de query lenta. Use EXPLAIN ANALYZE para
+          ver o plano real de execução antes de otimizar no escuro.
         </Callout>
       </Section>
     </>
@@ -52,8 +64,8 @@ export const dadosContent: Record<string, ReactNode> = {
   elasticsearch: (
     <>
       <Lead>
-        Elasticsearch é um motor de busca e análise distribuído, feito para pesquisa textual rápida e
-        relevante e para agregações sobre grandes volumes. É construído sobre a biblioteca Apache
+        Elasticsearch é um motor de busca e análise distribuído, feito para pesquisa textual rápida
+        e relevante e para agregações sobre grandes volumes. É construído sobre a biblioteca Apache
         Lucene.
       </Lead>
 
@@ -83,8 +95,8 @@ export const dadosContent: Record<string, ReactNode> = {
               <Term>Mapping:</Term> o schema — os tipos de cada campo e como são analisados.
             </>,
             <>
-              <Term>Shards e réplicas:</Term> o índice é particionado (shards) para escalar e copiado
-              (réplicas) para resiliência.
+              <Term>Shards e réplicas:</Term> o índice é particionado (shards) para escalar e
+              copiado (réplicas) para resiliência.
             </>,
             <>
               <Term>Analisadores:</Term> definem como o texto é quebrado em termos (há um específico
@@ -123,8 +135,98 @@ export const dadosContent: Record<string, ReactNode> = {
           ]}
         />
         <Callout variant="info" title="Padrão mais comum">
-          PostgreSQL como fonte da verdade + Elasticsearch como índice de busca, mantidos em sincronia
-          por CDC (ex.: Debezium).
+          PostgreSQL como fonte da verdade + Elasticsearch como índice de busca, mantidos em
+          sincronia por CDC (ex.: Debezium).
+        </Callout>
+      </Section>
+    </>
+  ),
+
+  'full-text-search': (
+    <>
+      <Lead>
+        Precisa de um campo de busca? A primeira intuição — um <Term>LIKE '%texto%'</Term> no SQL —
+        é lenta e burra. Antes de subir um Elasticsearch, vale saber que o próprio MySQL e o
+        PostgreSQL fazem <Term>full text search</Term> de verdade, com relevância.
+      </Lead>
+
+      <Section title="Por que o LIKE não serve">
+        <P>
+          O <Term>LIKE</Term> procura <Term>caracteres</Term>, não palavras. Buscar “Ana” traz
+          Adriana, Luciana e Vanessa; buscar “Júlia” traz Juliana. Ele não entende idioma, não
+          ranqueia por relevância e não acha busca composta (“anel prata”). E o pior: com o coringa
+          no início (<Term>'%ana%'</Term>) ele não usa índice — faz um <Term>full table scan</Term>,
+          varrendo registro por registro.
+        </P>
+        <Callout variant="warn" title="Gargalo que cresce rápido">
+          Numa tabela de 10 mil linhas, cada busca varre as 10 mil. Cem usuários buscando ao mesmo
+          tempo são um milhão de leituras. O custo cresce de forma linear com usuários × registros —
+          o banco engasga.
+        </Callout>
+      </Section>
+
+      <Section title="A solução: índice invertido">
+        <P>
+          Full text search troca a varredura por um <Term>índice invertido</Term>: o banco quebra o
+          texto em tokens, descarta preposições e guarda “palavra → em quais registros aparece”. A
+          busca consulta esse índice, não a tabela — como ir ao índice remissivo no fim do livro em
+          vez de ler página por página.
+        </P>
+        <Flow
+          steps={[
+            { title: 'Tokenização', desc: 'quebra em palavras' },
+            { title: 'Stop words', desc: 'descarta “de”, “a”…' },
+            { title: 'Índice invertido', desc: 'palavra → registros' },
+            { title: 'Ranking', desc: 'ordena por relevância' },
+          ]}
+        />
+        <P>
+          No MySQL cria-se um <Term>FULLTEXT INDEX</Term> e busca-se com{' '}
+          <Term>MATCH(...) AGAINST(...)</Term>. O ganho de performance é de ordens de grandeza: num
+          teste, o custo caiu de ~1.028 (table scan) para ~0,35. No PostgreSQL usa-se{' '}
+          <Term>to_tsvector</Term> e <Term>to_tsquery</Term>, com um índice <Term>GIN</Term> — sem o
+          índice, ele monta a estrutura em tempo de execução e fica lento (139 ms); com o GIN, cai
+          para 0,3 ms.
+        </P>
+      </Section>
+
+      <Section title="MySQL × PostgreSQL">
+        <Compare
+          left={{
+            title: 'MySQL FULLTEXT',
+            items: [
+              'índice invertido, ranking por relevância, busca composta',
+              'simples: duas linhas e funciona',
+              'suporte a idioma e sinônimos limitado',
+              'a porta de entrada da busca inteligente',
+            ],
+          }}
+          right={{
+            title: 'PostgreSQL (tsvector)',
+            items: [
+              'lexemas (stemming): “programador/programação” caem no mesmo radical',
+              'entende plural, singular e idioma (configura português)',
+              'thesaurus: sinônimos configuráveis (carro = automóvel = veículo)',
+              'peso por campo — título vale mais que descrição',
+            ],
+          }}
+        />
+        <Callout variant="info" title="Quando passar para o Elasticsearch">
+          Full text search no SQL resolve muito caso sem infraestrutura extra. Quando a busca vira o
+          coração do produto — volume altíssimo, relevância fina, facetas, autocomplete, busca
+          híbrida com vetores —, aí sim vale o{' '}
+          <Link to="/conhecimentos/dados/elasticsearch" className={brandLink}>
+            Elasticsearch
+          </Link>{' '}
+          dedicado, mantido em sincronia com o banco por{' '}
+          <Link to="/conhecimentos/mensageria/cdc" className={brandLink}>
+            CDC
+          </Link>
+          . Para escala de escrita, o{' '}
+          <Link to="/conhecimentos/dados/sharding" className={brandLink}>
+            sharding
+          </Link>{' '}
+          entra em outra camada.
         </Callout>
       </Section>
     </>
@@ -167,9 +269,9 @@ export const dadosContent: Record<string, ReactNode> = {
   'iceberg-lakehouse': (
     <>
       <Lead>
-        Lakehouse une o lado barato e flexível do <Term>data lake</Term> (arquivos em object storage,
-        como o S3) com a confiabilidade de um <Term>data warehouse</Term> (transações, schema, SQL).
-        O Apache Iceberg é um formato de tabela aberto que torna isso possível.
+        Lakehouse une o lado barato e flexível do <Term>data lake</Term> (arquivos em object
+        storage, como o S3) com a confiabilidade de um <Term>data warehouse</Term> (transações,
+        schema, SQL). O Apache Iceberg é um formato de tabela aberto que torna isso possível.
       </Lead>
 
       <Section title="O que o Iceberg entrega">
@@ -184,8 +286,8 @@ export const dadosContent: Record<string, ReactNode> = {
       </Section>
 
       <Callout variant="info" title="A ideia central">
-        Separa o armazenamento (barato e aberto) da engine de processamento. Você troca de engine sem
-        mover os dados. Concorre com Delta Lake e Apache Hudi.
+        Separa o armazenamento (barato e aberto) da engine de processamento. Você troca de engine
+        sem mover os dados. Concorre com Delta Lake e Apache Hudi.
       </Callout>
     </>
   ),
@@ -193,8 +295,8 @@ export const dadosContent: Record<string, ReactNode> = {
   snowflake: (
     <>
       <Lead>
-        Snowflake é um data warehouse em nuvem (SaaS) voltado a analytics: SQL sobre grandes volumes,
-        com separação entre armazenamento e computação.
+        Snowflake é um data warehouse em nuvem (SaaS) voltado a analytics: SQL sobre grandes
+        volumes, com separação entre armazenamento e computação.
       </Lead>
 
       <Section title="O que o diferencia">
@@ -209,8 +311,8 @@ export const dadosContent: Record<string, ReactNode> = {
       </Section>
 
       <Callout variant="warn" title="Para que serve (e para que não)">
-        Forte em analytics e BI (OLAP). Não é um banco transacional (OLTP) para sua aplicação do dia a
-        dia.
+        Forte em analytics e BI (OLAP). Não é um banco transacional (OLTP) para sua aplicação do dia
+        a dia.
       </Callout>
     </>
   ),
@@ -225,15 +327,134 @@ export const dadosContent: Record<string, ReactNode> = {
 
       <Section title="Como funciona">
         <P>
-          As regras são declaradas (por exemplo, no Drools, no mundo Java) e o motor as avalia contra
-          os “fatos” recebidos, disparando as ações das regras que casam. Útil onde há muitas regras
-          que mudam com frequência: elegibilidade, precificação, detecção de fraude, crédito.
+          As regras são declaradas (por exemplo, no Drools, no mundo Java) e o motor as avalia
+          contra os “fatos” recebidos, disparando as ações das regras que casam. Útil onde há muitas
+          regras que mudam com frequência: elegibilidade, precificação, detecção de fraude, crédito.
         </P>
       </Section>
 
       <Callout variant="info" title="Trade-off">
-        Ganho: mudar uma regra sem tocar no código. Custo: mais uma ferramenta e complexidade. Vale a
-        pena quando as regras são muitas e realmente voláteis.
+        Ganho: mudar uma regra sem tocar no código. Custo: mais uma ferramenta e complexidade. Vale
+        a pena quando as regras são muitas e realmente voláteis.
+      </Callout>
+    </>
+  ),
+
+  sharding: (
+    <>
+      <Lead>
+        Sharding (fragmentação) é dividir os dados de um banco em vários nós (<Term>shards</Term>),
+        cada um com uma fatia do total. É como se escala <Term>escrita</Term> horizontalmente — algo
+        que réplicas de leitura não resolvem.
+      </Lead>
+
+      <Section title="Réplica x shard">
+        <Compare
+          left={{
+            title: 'Read replica',
+            items: [
+              'Copia os mesmos dados em vários nós.',
+              'Escala leitura; a escrita continua num nó só.',
+              'Todo nó tem o banco inteiro.',
+            ],
+          }}
+          right={{
+            title: 'Shard',
+            items: [
+              'Cada nó guarda uma parte diferente dos dados.',
+              'Escala escrita e volume total.',
+              'Nenhum nó tem tudo.',
+            ],
+          }}
+        />
+      </Section>
+
+      <Section title="A shard key manda em tudo">
+        <P>
+          A <Term>chave de particionamento</Term> decide em qual shard cada registro cai. Escolhê-la
+          mal gera <Term>hot shards</Term> (um nó sobrecarregado enquanto outros ficam ociosos) e
+          consultas que precisam varrer todos os shards.
+        </P>
+        <Bullets
+          items={[
+            <>
+              <Term>Por hash da chave:</Term> distribui bem, mas dificulta consultas por intervalo.
+            </>,
+            <>
+              <Term>Por intervalo (range):</Term> ótimo para faixas, mas pode concentrar carga.
+            </>,
+            'Escolha a chave pelo padrão de acesso mais comum (ex.: sempre por cliente → shard por cliente).',
+          ]}
+        />
+      </Section>
+
+      <Section title="O preço de fragmentar">
+        <Bullets
+          items={[
+            'Queries que cruzam shards são caras (fan-out + junção na aplicação).',
+            'JOINs e transações entre shards praticamente somem.',
+            'Rebalancear quando um shard enche é trabalhoso.',
+          ]}
+        />
+        <Callout variant="warn" title="Último recurso de escala">
+          Antes de fragmentar, esgote índices, cache e read replicas. Sharding resolve volume e
+          escrita de verdade, mas adiciona muita complexidade operacional.
+        </Callout>
+      </Section>
+    </>
+  ),
+
+  'escolha-de-banco': (
+    <>
+      <Lead>
+        “Relacional quando há relação, NoSQL quando precisa de performance” é resposta rasa. A
+        escolha certa nasce dos <Term>requisitos</Term> e dos <Term>trade-offs</Term> — não do tipo
+        do dado.
+      </Lead>
+
+      <Section title="O que realmente pesa na decisão">
+        <Bullets
+          items={[
+            'Padrão de acesso: como os dados são lidos e escritos (por chave? por faixa? agregações?).',
+            'Consistência x disponibilidade x partição (teorema CAP) sob falha de rede.',
+            'Volume e escala de escrita: cabe num nó ou vai precisar fragmentar?',
+            'Modelo de consulta: relações e transações, ou leitura desnormalizada e veloz?',
+            'Operação e custo: time, maturidade da ferramenta, serviço gerenciado.',
+          ]}
+        />
+      </Section>
+
+      <Section title="Famílias e para que brilham">
+        <Bullets
+          items={[
+            <>
+              <Term>Relacional (PostgreSQL, MySQL):</Term> transações ACID, integridade, consultas
+              ricas. O default sensato para a maioria.
+            </>,
+            <>
+              <Term>Documento (MongoDB):</Term> agregados desnormalizados, schema flexível, leitura
+              por documento.
+            </>,
+            <>
+              <Term>Chave-valor (Redis, DynamoDB):</Term> acesso por chave ultrarrápido, cache,
+              sessões.
+            </>,
+            <>
+              <Term>Coluna larga (Cassandra, ScyllaDB):</Term> escrita massiva e escala horizontal
+              nativa.
+            </>,
+            <>
+              <Term>Busca (Elasticsearch):</Term> busca textual e relevância — complementa o banco
+              principal, não o substitui.
+            </>,
+          ]}
+        />
+      </Section>
+
+      <Callout variant="tip" title="Não existe bala de prata">
+        Tudo é trade-off: cada escolha paga em outro lugar. Sistemas grandes costumam usar vários
+        bancos — cada um para o que faz bem (poliglotismo de persistência). Comece pelo requisito,
+        termine na ferramenta.
       </Callout>
     </>
   ),

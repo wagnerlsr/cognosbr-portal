@@ -32,6 +32,7 @@ export interface NavLink {
 export const navLinks: NavLink[] = [
   { label: 'Início', to: '/' },
   { label: 'Conhecimentos', to: '/conhecimentos' },
+  { label: 'Kit de Projeto', to: '/kit' },
   { label: 'Portfólio', to: '/portfolio' },
   { label: 'Contato', to: '/contato' },
 ]

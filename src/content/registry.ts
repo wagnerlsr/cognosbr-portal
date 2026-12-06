@@ -2,12 +2,15 @@ import type { ReactNode } from 'react'
 
 import { arquiteturaContent } from './arquitetura'
 import { backendContent } from './backend'
+import { boasPraticasContent } from './boas-praticas'
 import { dadosContent } from './dados'
 import { devopsContent } from './devops'
 import { frontendContent } from './frontend'
 import { iaContent } from './ia'
 import { integracoesContent } from './integracoes'
 import { mensageriaContent } from './mensageria'
+import { padroesContent } from './padroes'
+import { systemDesignContent } from './system-design'
 
 /**
  * Registro central de conteúdo por domínio.
@@ -17,7 +20,10 @@ import { mensageriaContent } from './mensageria'
 const contentByDomain: Record<string, Record<string, ReactNode>> = {
   ia: iaContent,
   mensageria: mensageriaContent,
+  padroes: padroesContent,
+  'boas-praticas': boasPraticasContent,
   arquitetura: arquiteturaContent,
+  'system-design': systemDesignContent,
   backend: backendContent,
   frontend: frontendContent,
   dados: dadosContent,
