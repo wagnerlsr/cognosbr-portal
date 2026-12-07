@@ -102,6 +102,10 @@ export const knowledgeDomains: KnowledgeDomain[] = [
       { slug: 'postgresql', title: 'PostgreSQL avançado e índices' },
       { slug: 'elasticsearch', title: 'Elasticsearch (indexação, busca, relevância)' },
       { slug: 'full-text-search', title: 'Busca inteligente em SQL (full text search)' },
+      {
+        slug: 'web-scraping',
+        title: 'Web scraping e crawling (Scrapy, BeautifulSoup, Playwright, Selenium)',
+      },
       { slug: 'supabase', title: 'Supabase, PostgREST e Realtime' },
       { slug: 'iceberg-lakehouse', title: 'Apache Iceberg e lakehouse' },
       { slug: 'snowflake', title: 'Snowflake' },

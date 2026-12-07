@@ -458,4 +458,168 @@ export const dadosContent: Record<string, ReactNode> = {
       </Callout>
     </>
   ),
+
+  'web-scraping': (
+    <>
+      <Lead>
+        Web scraping é extrair dados de páginas web; web crawling é navegar e descobrir essas
+        páginas (seguindo links). Na prática andam juntos — um robô percorre o site e, em cada
+        página, extrai o que interessa. Python tem a caixa de ferramentas mais madura para isso.
+      </Lead>
+
+      <Section title="Scraping x crawling">
+        <Compare
+          left={{
+            title: 'Scraping (extrair)',
+            items: [
+              'Pega os dados de uma página já conhecida.',
+              'Ex.: ler preço, título e nota de um produto.',
+              'Foco: parsear o HTML e achar os campos.',
+            ],
+          }}
+          right={{
+            title: 'Crawling (percorrer)',
+            items: [
+              'Descobre e visita páginas seguindo links.',
+              'Ex.: varrer um catálogo inteiro, página a página.',
+              'Foco: navegação, fila de URLs e deduplicação.',
+            ],
+          }}
+        />
+      </Section>
+
+      <Section title="A caixa de ferramentas (Python)">
+        <Bullets
+          items={[
+            <>
+              <Term>requests / httpx:</Term> baixam o HTML. O httpx ainda faz chamadas assíncronas.
+            </>,
+            <>
+              <Term>BeautifulSoup (+ lxml):</Term> parseiam o HTML e extraem por seletores
+              CSS/XPath. Ideais para páginas estáticas e scripts simples.
+            </>,
+            <>
+              <Term>Scrapy:</Term> framework completo de crawling — requisições assíncronas,
+              concorrência, retries, throttling, pipelines de processamento e export. É a escolha
+              para escala e produção.
+            </>,
+            <>
+              <Term>Playwright / Selenium:</Term> automatizam um navegador real. Necessários quando
+              a página só monta o conteúdo depois do JavaScript (SPAs) ou exige interação (login,
+              cliques, rolagem infinita). O Playwright é o mais moderno — rápido, assíncrono,
+              headless e multi-navegador.
+            </>,
+          ]}
+        />
+      </Section>
+
+      <Section title="Como escolher">
+        <Compare
+          left={{
+            title: 'HTML estático',
+            items: [
+              'O conteúdo já vem no HTML da resposta.',
+              'requests + BeautifulSoup resolve.',
+              'Scrapy quando são muitas páginas / produção.',
+            ],
+          }}
+          right={{
+            title: 'Renderizado por JS',
+            items: [
+              'O conteúdo aparece só depois do JavaScript.',
+              'Precisa de navegador: Playwright (ou Selenium).',
+              'Mais lento e pesado — use só quando necessário.',
+            ],
+          }}
+        />
+        <Callout variant="tip" title="Regra prática">
+          Olhe o HTML cru primeiro (o que vem na resposta, não o que o navegador renderiza). Se o
+          dado já está lá, não precisa de navegador — e o scraper fica muito mais rápido e barato.
+        </Callout>
+      </Section>
+
+      <Section title="O pipeline">
+        <Flow
+          steps={[
+            { title: 'Baixar', desc: 'requests / Scrapy / navegador' },
+            { title: 'Parsear', desc: 'seletores CSS / XPath' },
+            { title: 'Limpar', desc: 'normaliza e valida' },
+            { title: 'Armazenar', desc: 'banco, lakehouse, busca' },
+          ]}
+        />
+        <P>
+          O dado coletado raramente é o produto final: ele alimenta um banco, um{' '}
+          <Link to="/conhecimentos/dados/iceberg-lakehouse" className={brandLink}>
+            lakehouse
+          </Link>
+          , um índice de{' '}
+          <Link to="/conhecimentos/dados/elasticsearch" className={brandLink}>
+            busca
+          </Link>{' '}
+          ou uma base de conhecimento para{' '}
+          <Link to="/conhecimentos/ia/rag" className={brandLink}>
+            RAG
+          </Link>
+          .
+        </P>
+      </Section>
+
+      <Section title="Boas práticas, ética e lei">
+        <Bullets
+          items={[
+            <>
+              Respeitar o <Term>robots.txt</Term> e os Termos de Uso do site.
+            </>,
+            <>
+              Controlar a taxa (delays, concorrência limitada) para não sobrecarregar o servidor.
+            </>,
+            <>
+              Identificar-se com um User-Agent honesto e, quando houver, usar a API oficial em vez
+              de raspar.
+            </>,
+            <>Fazer cache do que já baixou — reduz carga e custo e evita re-raspar à toa.</>,
+            <>
+              Cuidado com dados pessoais: a <Term>LGPD</Term> se aplica ao que você coleta e
+              armazena.
+            </>,
+          ]}
+        />
+        <Callout variant="warn" title="Scraping não é terra sem lei">
+          Sobrecarregar um site, ignorar os Termos de Uso ou coletar dados pessoais sem base legal
+          tem consequência técnica (bloqueio) e jurídica. Raspe com responsabilidade e prefira
+          fontes oficiais quando existirem.
+        </Callout>
+      </Section>
+
+      <Section title="Desafios comuns (por que dá manutenção)">
+        <Bullets
+          items={[
+            <>
+              <Term>Mudança de layout:</Term> o site muda e o seletor quebra — scraper exige
+              manutenção contínua.
+            </>,
+            <>
+              <Term>Anti-bot:</Term> limite de requisições, bloqueio de IP e captchas. Rotação de
+              User-Agent/proxy ajuda, mas respeite os limites do site.
+            </>,
+            <>
+              <Term>Paginação e rolagem infinita:</Term> é preciso seguir a “próxima página” ou
+              disparar o carregamento.
+            </>,
+            <>
+              <Term>Dados sujos:</Term> formatos inconsistentes — limpeza e validação são metade do
+              trabalho.
+            </>,
+          ]}
+        />
+        <Callout variant="info" title="No-code / low-code">
+          Para coletas simples e agendadas, dá para montar fluxos no{' '}
+          <Link to="/conhecimentos/integracoes/n8n" className={brandLink}>
+            n8n
+          </Link>{' '}
+          sem escrever um crawler do zero.
+        </Callout>
+      </Section>
+    </>
+  ),
 }
