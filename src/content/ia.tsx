@@ -130,6 +130,13 @@ export const iaContent: Record<string, ReactNode> = {
           ]}
         />
         <P>
+          Quando a base não é um conjunto de arquivos prontos, esses documentos costumam vir de{' '}
+          <Link to="/conhecimentos/dados/web-scraping" className={brandLink}>
+            web scraping
+          </Link>{' '}
+          — coletar e limpar o conteúdo de sites é a porta de entrada do pipeline.
+        </P>
+        <P>
           <Term>Consulta (online):</Term> a cada pergunta do usuário.
         </P>
         <Flow
