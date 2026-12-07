@@ -22,7 +22,7 @@ export const site = {
  */
 export const repos = {
   portal: 'https://github.com/wagnerlsr/cognosbr-portal',
-  assistant: 'https://github.com/wagnerlsr/assistant',
+  assistant: 'https://github.com/wagnerlsr/cognosbr-assistant',
 } as const
 
 /** Monta o link do WhatsApp com mensagem pré-preenchida. '' se não houver número. */
