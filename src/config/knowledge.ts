@@ -30,6 +30,7 @@ export const knowledgeDomains: KnowledgeDomain[] = [
       { slug: 'tool-calling', title: 'Tool / function calling' },
       { slug: 'rag', title: 'RAG e bancos vetoriais (Qdrant, Pinecone, pgvector)' },
       { slug: 'agentes', title: 'Agentes e sistemas multiagentes' },
+      { slug: 'agent-loop', title: 'Agent loop e agent harness (por dentro de um agente)' },
       { slug: 'mcp', title: 'MCP (Model Context Protocol)' },
       { slug: 'frameworks', title: 'Frameworks (LangChain, LangGraph, Spring AI)' },
       { slug: 'llmops', title: 'LLMOps (pipelines, versionamento, deploy)' },
