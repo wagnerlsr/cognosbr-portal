@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 
+import { ChatWidget } from '@/components/chat/ChatWidget'
 import { Footer } from '@/components/layout/Footer'
 import { Header } from '@/components/layout/Header'
 
@@ -15,6 +16,7 @@ export function MainLayout() {
         <Outlet />
       </main>
       <Footer />
+      <ChatWidget />
     </div>
   )
 }
