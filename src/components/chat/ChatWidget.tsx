@@ -13,6 +13,20 @@ const ASSISTANT_URL = import.meta.env.VITE_ASSISTANT_URL as string | undefined
  * Só é renderizado quando VITE_ASSISTANT_URL está definida (evita expor em produção
  * antes do backend estar no ar).
  */
+function getSessionId(): string {
+  try {
+    const chave = 'cognosbr_chat_session'
+    let id = localStorage.getItem(chave)
+    if (!id) {
+      id = crypto.randomUUID()
+      localStorage.setItem(chave, id)
+    }
+    return id
+  } catch {
+    return 'anon'
+  }
+}
+
 export function ChatWidget() {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<Message[]>([])
@@ -39,7 +53,7 @@ export function ChatWidget() {
       const resp = await fetch(`${ASSISTANT_URL}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: texto, history }),
+        body: JSON.stringify({ message: texto, history, session_id: getSessionId() }),
       })
       if (!resp.ok || !resp.body) throw new Error('falha na resposta')
 
