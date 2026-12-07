@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import ReactMarkdown from 'react-markdown'
 
 interface Message {
   role: 'user' | 'assistant'
@@ -115,15 +116,15 @@ export function ChatWidget() {
                 key={i}
                 className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
               >
-                <div
-                  className={
-                    m.role === 'user'
-                      ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-brand-500/90 px-3 py-2 text-sm text-white'
-                      : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-white/5 px-3 py-2 text-sm text-slate-100'
-                  }
-                >
-                  {m.content || (busy ? '…' : '')}
-                </div>
+                {m.role === 'user' ? (
+                  <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-brand-500/90 px-3 py-2 text-sm text-white">
+                    {m.content}
+                  </div>
+                ) : (
+                  <div className="max-w-[85%] space-y-1 rounded-2xl rounded-bl-sm bg-white/5 px-3 py-2 text-sm text-slate-100 [&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_a]:text-brand-300 [&_a]:underline [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_ol]:list-decimal [&_ol]:pl-4 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-4">
+                    {m.content ? <ReactMarkdown>{m.content}</ReactMarkdown> : busy ? '…' : ''}
+                  </div>
+                )}
               </div>
             ))}
             <div ref={endRef} />
