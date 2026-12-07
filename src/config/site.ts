@@ -16,6 +16,15 @@ export const site = {
   whatsapp: '5511955595999',
 } as const
 
+/**
+ * Repositórios públicos no GitHub (usados na página Bastidores).
+ * Se o nome do repositório do assistente for diferente, ajuste aqui.
+ */
+export const repos = {
+  portal: 'https://github.com/wagnerlsr/cognosbr-portal',
+  assistant: 'https://github.com/wagnerlsr/cognosbr-assistant',
+} as const
+
 /** Monta o link do WhatsApp com mensagem pré-preenchida. '' se não houver número. */
 export function whatsappUrl(
   message = 'Olá, Wagner! Vim pelo site da CognosBR e gostaria de conversar.',
@@ -34,5 +43,6 @@ export const navLinks: NavLink[] = [
   { label: 'Conhecimentos', to: '/conhecimentos' },
   { label: 'Kit de Projeto', to: '/kit' },
   { label: 'Portfólio', to: '/portfolio' },
+  { label: 'Bastidores', to: '/bastidores' },
   { label: 'Contato', to: '/contato' },
 ]
