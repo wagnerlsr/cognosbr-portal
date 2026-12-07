@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
+import { Link } from 'react-router-dom'
 
 import { Bullets, Callout, Flow, Lead, P, Section, Term } from '@/components/content/Content'
+
+const brandLink = 'font-medium text-brand-400 hover:text-brand-300'
 
 /** Conteúdo da seção DevOps & Observabilidade. Chave = slug do tópico. Texto didático, 3ª pessoa. */
 export const devopsContent: Record<string, ReactNode> = {
@@ -82,9 +85,9 @@ export const devopsContent: Record<string, ReactNode> = {
   gitops: (
     <>
       <Lead>
-        GitOps usa o Git como fonte única da verdade da infraestrutura: o estado desejado do ambiente
-        fica declarado em arquivos no repositório, e uma ferramenta reconcilia o cluster para que ele
-        bata com o que está no Git.
+        GitOps usa o Git como fonte única da verdade da infraestrutura: o estado desejado do
+        ambiente fica declarado em arquivos no repositório, e uma ferramenta reconcilia o cluster
+        para que ele bata com o que está no Git.
       </Lead>
 
       <Section title="Como funciona">
@@ -98,8 +101,8 @@ export const devopsContent: Record<string, ReactNode> = {
       </Section>
 
       <Callout variant="info" title="Auditabilidade total">
-        O que está no Git é o que está rodando. Mudança manual no cluster é detectada e “corrigida” de
-        volta para o estado declarado.
+        O que está no Git é o que está rodando. Mudança manual no cluster é detectada e “corrigida”
+        de volta para o estado declarado.
       </Callout>
     </>
   ),
@@ -107,8 +110,8 @@ export const devopsContent: Record<string, ReactNode> = {
   'monorepo-trunk': (
     <>
       <Lead>
-        Dois padrões de organização muito pedidos — um sobre onde o código mora, outro sobre como ele
-        é integrado.
+        Dois padrões de organização muito pedidos — um sobre onde o código mora, outro sobre como
+        ele é integrado.
       </Lead>
 
       <Section title="Monorepo">
@@ -120,9 +123,9 @@ export const devopsContent: Record<string, ReactNode> = {
 
       <Section title="Trunk-based development">
         <P>
-          Todos integram em uma branch principal com frequência, usando branches de vida curta (horas
-          ou poucos dias). Depende de CI forte e de feature flags. O oposto são branches longas (estilo
-          Git Flow), que acumulam conflitos de merge.
+          Todos integram em uma branch principal com frequência, usando branches de vida curta
+          (horas ou poucos dias). Depende de CI forte e de feature flags. O oposto são branches
+          longas (estilo Git Flow), que acumulam conflitos de merge.
         </P>
       </Section>
 
@@ -135,8 +138,8 @@ export const devopsContent: Record<string, ReactNode> = {
   'feature-flags': (
     <>
       <Lead>
-        Feature flags (ou feature toggles) ligam e desligam funcionalidades em tempo de execução, sem
-        novo deploy — separando “entregar o código” de “liberar a funcionalidade”.
+        Feature flags (ou feature toggles) ligam e desligam funcionalidades em tempo de execução,
+        sem novo deploy — separando “entregar o código” de “liberar a funcionalidade”.
       </Lead>
 
       <Section title="Para que servem">
@@ -175,25 +178,23 @@ export const devopsContent: Record<string, ReactNode> = {
               throughput) — boas para alertas e dashboards.
             </>,
             <>
-              <Term>Traces:</Term> o caminho de uma requisição atravessando vários serviços — mostram
-              onde está o gargalo.
+              <Term>Traces:</Term> o caminho de uma requisição atravessando vários serviços —
+              mostram onde está o gargalo.
             </>,
           ]}
         />
       </Section>
 
       <Callout variant="info" title="A diferença">
-        Monitoramento responde “está quebrado?”. Observabilidade responde “por quê?”. OpenTelemetry é
-        o padrão aberto para instrumentar os três pilares de uma vez.
+        Monitoramento responde “está quebrado?”. Observabilidade responde “por quê?”. OpenTelemetry
+        é o padrão aberto para instrumentar os três pilares de uma vez.
       </Callout>
     </>
   ),
 
   'dynatrace-grafana': (
     <>
-      <Lead>
-        As ferramentas que materializam a observabilidade em painéis e alertas.
-      </Lead>
+      <Lead>As ferramentas que materializam a observabilidade em painéis e alertas.</Lead>
 
       <Section title="As principais">
         <Bullets
@@ -244,8 +245,8 @@ export const devopsContent: Record<string, ReactNode> = {
       </Section>
 
       <Callout variant="tip" title="A regra">
-        Segredo não fica em arquivo de configuração nem no Git. Fica no Vault, acessado em runtime com
-        a menor permissão possível.
+        Segredo não fica em arquivo de configuração nem no Git. Fica no Vault, acessado em runtime
+        com a menor permissão possível.
       </Callout>
     </>
   ),
@@ -253,8 +254,8 @@ export const devopsContent: Record<string, ReactNode> = {
   aws: (
     <>
       <Lead>
-        AWS é a maior nuvem pública. Além de computação e armazenamento, oferece serviços gerenciados
-        que aparecem muito em arquitetura de software.
+        AWS é a maior nuvem pública. Além de computação e armazenamento, oferece serviços
+        gerenciados que aparecem muito em arquitetura de software.
       </Lead>
 
       <Section title="Serviços que surgem com frequência">
@@ -278,6 +279,83 @@ export const devopsContent: Record<string, ReactNode> = {
       <Callout variant="info" title="Analogias úteis">
         Step Functions é orquestração visual e serverless (parente do Camunda, mas nativo da AWS).
         CloudWatch é o painel central de tudo que roda na AWS.
+      </Callout>
+    </>
+  ),
+
+  harness: (
+    <>
+      <Lead>
+        Harness (harness.io) é uma plataforma de <Term>entrega de software</Term> (DevOps) — não
+        confundir com o "agent harness" de IA, que é outra coisa. Ela automatiza o caminho do código
+        até a nuvem: build, testes, deploy, GitOps e mais, num lugar só, com forte uso de IA.
+      </Lead>
+
+      <Section title="Módulos principais">
+        <Bullets
+          items={[
+            <>
+              <Term>CI</Term> (build e testes) e <Term>CD e GitOps</Term> (deploy).
+            </>,
+            <>
+              <Term>Feature Flags:</Term> liga/desliga funcionalidade sem novo deploy.
+            </>,
+            <>
+              <Term>IaC Management:</Term> gerencia Terraform/OpenTofu.
+            </>,
+            <>
+              <Term>Cloud Cost Management:</Term> acompanha e corta custo de nuvem.
+            </>,
+            <>
+              <Term>Security Testing</Term>, <Term>Chaos Engineering</Term> e portal do
+              desenvolvedor.
+            </>,
+          ]}
+        />
+      </Section>
+
+      <Section title="Como se encaixa na AWS">
+        <P>
+          Harness <Term>não é um serviço da AWS</Term>: é um SaaS de terceiro que faz o deploy e
+          gerencia a sua infraestrutura na nuvem. Você instala um <Term>delegate</Term> (um agente)
+          dentro do seu ambiente AWS, e é ele que executa os pipelines e fala com a nuvem.
+        </P>
+        <Flow
+          steps={[
+            { title: 'Push', desc: 'código no Git' },
+            { title: 'Harness CI', desc: 'build + testes' },
+            { title: 'Harness CD', desc: 'deploy / GitOps' },
+            { title: 'AWS', desc: 'EKS, ECS, Lambda, EC2' },
+          ]}
+        />
+      </Section>
+
+      <Section title="Onde ele entra">
+        <P>
+          É uma alternativa a montar tudo na mão com{' '}
+          <Link to="/conhecimentos/devops/cicd" className={brandLink}>
+            Jenkins/GitLab CI
+          </Link>
+          ,{' '}
+          <Link to="/conhecimentos/devops/gitops" className={brandLink}>
+            ArgoCD (GitOps)
+          </Link>{' '}
+          e{' '}
+          <Link to="/conhecimentos/devops/feature-flags" className={brandLink}>
+            feature flags
+          </Link>{' '}
+          separados — e concorre, em parte, com o CodePipeline/CodeDeploy da própria{' '}
+          <Link to="/conhecimentos/devops/aws" className={brandLink}>
+            AWS
+          </Link>
+          . A proposta é unificar pipeline, GitOps, flags, IaC e custo numa plataforma só.
+        </P>
+      </Section>
+
+      <Callout variant="info" title="Dois “harness” diferentes">
+        <Term>Harness</Term> (esta plataforma, de DevOps) não tem relação com{' '}
+        <Term>agent harness</Term> (o runtime em volta de um agente de IA). Mesmo nome, mundos
+        diferentes.
       </Callout>
     </>
   ),

@@ -201,6 +201,7 @@ export const knowledgeDomains: KnowledgeDomain[] = [
     summary: 'CI/CD, containers, GitOps, observabilidade e nuvem.',
     topics: [
       { slug: 'cicd', title: 'CI/CD (Jenkins, GitLab CI, Azure DevOps)' },
+      { slug: 'harness', title: 'Harness (plataforma de entrega de software)' },
       { slug: 'docker-kubernetes', title: 'Docker e Kubernetes / Helm' },
       { slug: 'gitops', title: 'GitOps' },
       { slug: 'monorepo-trunk', title: 'Monorepos e trunk-based development' },
