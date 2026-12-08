@@ -2,6 +2,7 @@ import { Route, Routes } from 'react-router-dom'
 
 import { MainLayout } from '@/layouts/MainLayout'
 import { Bastidores } from '@/pages/Bastidores/Bastidores'
+import { Clinicas } from '@/pages/Clinicas/Clinicas'
 import { Conhecimentos } from '@/pages/Conhecimentos/Conhecimentos'
 import { DomainPage } from '@/pages/Conhecimentos/DomainPage'
 import { TopicPage } from '@/pages/Conhecimentos/TopicPage'
@@ -26,6 +27,7 @@ export function AppRoutes() {
           <Route path="/conhecimentos/:slug/:topic" element={<TopicPage />} />
           <Route path="/kit" element={<Kit />} />
           <Route path="/portfolio" element={<Portfolio />} />
+          <Route path="/clinicas" element={<Clinicas />} />
           <Route path="/bastidores" element={<Bastidores />} />
           <Route path="/contato" element={<Contato />} />
           <Route path="*" element={<NotFound />} />

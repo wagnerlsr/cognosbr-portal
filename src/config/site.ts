@@ -43,6 +43,7 @@ export const navLinks: NavLink[] = [
   { label: 'Conhecimentos', to: '/conhecimentos' },
   { label: 'Kit de Projeto', to: '/kit' },
   { label: 'Portfólio', to: '/portfolio' },
+  { label: 'Clínicas', to: '/clinicas' },
   { label: 'Bastidores', to: '/bastidores' },
   { label: 'Contato', to: '/contato' },
 ]

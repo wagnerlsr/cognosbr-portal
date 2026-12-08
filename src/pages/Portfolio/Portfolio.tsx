@@ -1,5 +1,6 @@
 import { Bullets, Callout, P, Section, Term } from '@/components/content/Content'
 import { DEdge, DNode, Diagram } from '@/components/content/Diagram'
+import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { PageHeader } from '@/components/ui/PageHeader'
 
@@ -151,6 +152,21 @@ export function Portfolio() {
               técnicas. Em breve, uma parte selecionada deve ir para um repositório público.
             </P>
           </Section>
+
+          <div className="rounded-3xl border border-accent-500/30 bg-gradient-to-br from-ink-800 to-ink-900 p-8">
+            <span className="text-3xl">🦷</span>
+            <h2 className="mt-4 text-2xl font-bold text-white">
+              Assistente de WhatsApp para clínicas
+            </h2>
+            <p className="mt-3 max-w-2xl leading-relaxed text-slate-400">
+              Atendente virtual que agenda consultas, responde sobre convênios e procedimentos e
+              passa a conversa para a pessoa certa — tudo no WhatsApp. Dá para criar uma clínica de
+              teste em minutos e experimentar.
+            </p>
+            <div className="mt-6">
+              <Button to="/clinicas">Conhecer e testar</Button>
+            </div>
+          </div>
         </Container>
       </section>
     </>
