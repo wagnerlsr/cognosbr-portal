@@ -11,24 +11,36 @@ export const services: Servico[] = [
     icon: '🤖',
     title: 'Soluções com IA e LLMs',
     description:
-      'Assistentes e agentes sob medida: RAG sobre seus dados, automação de atendimento no WhatsApp, classificação e extração de informação — integrados aos seus sistemas.',
+      'Assistentes e agentes sob medida: automação de atendimento no WhatsApp, RAG sobre os seus dados, classificação e extração de informação — integrados aos seus sistemas.',
   },
   {
     icon: '🧩',
-    title: 'Desenvolvimento full-stack',
+    title: 'Desenvolvimento ponta a ponta',
     description:
-      'Aplicações web e APIs do back-end ao front-end, com código limpo, testes e foco em manutenção — React, TypeScript, Python e Node.',
+      'Back-end, front-end, banco de dados e APIs no mesmo projeto. Você descreve a necessidade; a CognosBR entrega o sistema inteiro funcionando — React, TypeScript, Python e Node.',
   },
   {
-    icon: '🏗️',
-    title: 'Arquitetura e cloud',
+    icon: '🚀',
+    title: 'Infra e deploy (DevOps)',
     description:
-      'Sistemas confiáveis, observáveis e escaláveis: mensageria, bancos de dados, filas e deploy em AWS, Azure e GCP.',
+      'Montamos tudo na sua VPS: servidor, banco, domínio, HTTPS, monitoramento e publicação. Entregamos no ar, pronto pra usar — sem você precisar entender de infraestrutura.',
+  },
+  {
+    icon: '🎨',
+    title: 'Identidade visual',
+    description:
+      'Se você já tem marca, a gente integra ao projeto. Se não tem, criamos — logo, cores e a cara do produto — pra tudo chegar coeso e profissional.',
   },
   {
     icon: '🔌',
     title: 'Integrações e automações',
     description:
-      'Conecta ferramentas e processos — WhatsApp, pagamentos, ERPs e serviços externos — para tirar tarefas repetitivas da mão das pessoas.',
+      'Conectamos ferramentas e processos — WhatsApp, pagamentos, ERPs e serviços externos — pra tirar o trabalho repetitivo da mão das pessoas.',
+  },
+  {
+    icon: '📦',
+    title: 'Produtos prontos',
+    description:
+      'Além de projetos sob medida, a CognosBR tem produtos próprios — como o atendimento automatizado para clínicas — que você coloca pra rodar rápido.',
   },
 ]

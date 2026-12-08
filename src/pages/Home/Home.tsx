@@ -39,9 +39,9 @@ export function Home() {
             para o seu negócio
           </h1>
           <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-400">
-            A CognosBR desenvolve soluções sob medida — de assistentes com IA a sistemas full-stack
-            confiáveis e escaláveis — e também oferece produtos prontos, como o atendimento
-            automatizado para clínicas.
+            A CognosBR desenvolve o seu sistema de ponta a ponta — IA, back-end, front-end e
+            infraestrutura — com qualidade de grande empresa e custo baixo. Também temos produtos
+            prontos, como o atendimento automatizado para clínicas.
           </p>
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <Button to="/servicos">Ver serviços</Button>
