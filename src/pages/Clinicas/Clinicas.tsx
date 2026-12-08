@@ -73,7 +73,7 @@ export function Clinicas() {
             <Callout variant="warn" title="Sobre o teste">
               O teste é para você conhecer: você conversa com o assistente pelo nosso número
               compartilhado. Em produção, cada clínica usa o próprio número de WhatsApp. O período de
-              avaliação é de alguns dias; depois a gente conversa sobre como seria para a sua clínica.
+              avaliação é de 7 dias.
             </Callout>
           </Section>
 

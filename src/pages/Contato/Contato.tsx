@@ -10,7 +10,7 @@ export function Contato() {
       <PageHeader
         eyebrow="Contato"
         title="Vamos conversar"
-        subtitle="Projetos, vagas (CLT/PJ) ou parcerias — respondo pelo WhatsApp ou e-mail."
+        subtitle="Projetos, desenvolvimentos personalizados ou parcerias — respondo pelo WhatsApp ou e-mail."
       />
 
       <section className="py-16">
