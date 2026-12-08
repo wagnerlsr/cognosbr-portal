@@ -1,10 +1,15 @@
 import { Link } from 'react-router-dom'
 
 import { Container } from '@/components/ui/Container'
-import { navLinks, site } from '@/config/site'
+import { navInstitucional, navPortfolio, site } from '@/config/site'
 
 // Calculado uma vez no carregamento do módulo (fora do render, para ser "puro").
 const year = new Date().getFullYear()
+
+// União dos dois menus, sem repetir destinos.
+const navLinks = [...navInstitucional, ...navPortfolio].filter(
+  (link, i, arr) => arr.findIndex((l) => l.to === link.to) === i,
+)
 
 export function Footer() {
   return (

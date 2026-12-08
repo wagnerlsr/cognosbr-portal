@@ -38,12 +38,23 @@ export interface NavLink {
   to: string
 }
 
-export const navLinks: NavLink[] = [
+/** Menu do site institucional (empresa CognosBR). */
+export const navInstitucional: NavLink[] = [
   { label: 'Início', to: '/' },
+  { label: 'Serviços', to: '/servicos' },
+  { label: 'Clínicas', to: '/clinicas' },
+  { label: 'Portfólio', to: '/portfolio' },
+  { label: 'Contato', to: '/contato' },
+]
+
+/** Menu da área de portfólio (vitrine pessoal do Wagner). */
+export const navPortfolio: NavLink[] = [
+  { label: 'Portfólio', to: '/portfolio' },
   { label: 'Conhecimentos', to: '/conhecimentos' },
   { label: 'Kit de Projeto', to: '/kit' },
-  { label: 'Portfólio', to: '/portfolio' },
-  { label: 'Clínicas', to: '/clinicas' },
   { label: 'Bastidores', to: '/bastidores' },
   { label: 'Contato', to: '/contato' },
 ]
+
+/** Prefixos de rota que pertencem à área de portfólio. */
+export const PORTFOLIO_PREFIXES = ['/portfolio', '/conhecimentos', '/kit', '/bastidores']

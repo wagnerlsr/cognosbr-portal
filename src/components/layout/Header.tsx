@@ -1,13 +1,20 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
 
 import logo from '@/assets/logo.png'
 import { Container } from '@/components/ui/Container'
-import { navLinks, site } from '@/config/site'
+import { navInstitucional, navPortfolio, PORTFOLIO_PREFIXES, site } from '@/config/site'
 
 /** Cabeçalho fixo no topo com logo, navegação por rotas e menu mobile. */
 export function Header() {
   const [open, setOpen] = useState(false)
+  const { pathname } = useLocation()
+
+  const noPortfolio = PORTFOLIO_PREFIXES.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`),
+  )
+  const links = noPortfolio ? navPortfolio : navInstitucional
+  const homeTo = noPortfolio ? '/portfolio' : '/'
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     `text-sm font-medium transition-colors ${
@@ -17,17 +24,27 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-ink-900/80 backdrop-blur">
       <Container className="flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
+        <Link to={homeTo} className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
           <img src={logo} alt={site.name} className="h-10 w-10 rounded-lg object-cover" />
           <span className="text-lg font-bold tracking-tight text-white">{site.name}</span>
+          {noPortfolio && (
+            <span className="rounded-md border border-brand-500/40 bg-brand-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-brand-300">
+              Portfólio
+            </span>
+          )}
         </Link>
 
         <nav className="hidden items-center gap-8 md:flex">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <NavLink key={link.to} to={link.to} end={link.to === '/'} className={linkClass}>
               {link.label}
             </NavLink>
           ))}
+          {noPortfolio && (
+            <Link to="/" className="text-sm font-medium text-slate-500 hover:text-brand-400">
+              CognosBR ↗
+            </Link>
+          )}
         </nav>
 
         <Link
@@ -53,7 +70,7 @@ export function Header() {
       {open && (
         <nav className="border-t border-white/10 bg-ink-900 md:hidden">
           <Container className="flex flex-col gap-1 py-4">
-            {navLinks.map((link) => (
+            {links.map((link) => (
               <NavLink
                 key={link.to}
                 to={link.to}
@@ -68,6 +85,15 @@ export function Header() {
                 {link.label}
               </NavLink>
             ))}
+            {noPortfolio && (
+              <Link
+                to="/"
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-500 hover:bg-white/5"
+              >
+                CognosBR ↗
+              </Link>
+            )}
           </Container>
         </nav>
       )}

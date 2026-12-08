@@ -1,171 +1,137 @@
-import { Bullets, Callout, P, Section, Term } from '@/components/content/Content'
-import { DEdge, DNode, Diagram } from '@/components/content/Diagram'
+import { Link } from 'react-router-dom'
+
+import logo from '@/assets/logo.png'
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
-import { PageHeader } from '@/components/ui/PageHeader'
+import { LinkCard } from '@/components/ui/LinkCard'
+import { site, whatsappUrl } from '@/config/site'
 
-import { DemoAccessForm } from './DemoAccessForm'
-
-const DEMO_URL = 'https://quantia.cognosbr.com.br'
+const cards = [
+  {
+    to: '/conhecimentos',
+    icon: '📚',
+    title: 'Conhecimentos',
+    description: 'Conteúdo técnico sobre IA, back-end, front-end, mensageria, dados e arquitetura.',
+  },
+  {
+    to: '/kit',
+    icon: '✨',
+    title: 'Kit de Projeto',
+    description: 'Padrão de engenharia para agentes de IA, pronto para gerar e usar.',
+  },
+  {
+    to: '/bastidores',
+    icon: '🛠️',
+    title: 'Bastidores',
+    description: 'Como este site e o assistente foram construídos — arquitetura e stack.',
+  },
+]
 
 export function Portfolio() {
+  const whatsapp = whatsappUrl()
+
   return (
     <>
-      <PageHeader
-        eyebrow="Portfólio"
-        title="Projetos e demonstrações"
-        subtitle="Projetos e demonstrações do que construí — em destaque a QuantIA, plataforma de trading de mercado financeiro com IA, com demo no ar."
-      />
+      {/* Hero pessoal */}
+      <section className="relative overflow-hidden border-b border-white/10 bg-gradient-to-b from-ink-800 to-ink-900">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-28 left-1/3 h-72 w-96 -translate-x-1/2 rounded-full bg-brand-500/25 blur-3xl"
+        />
+        <Container className="relative py-20 text-center">
+          <img
+            src={logo}
+            alt={site.name}
+            className="mx-auto mb-8 h-24 w-24 rounded-2xl object-cover shadow-2xl shadow-brand-900/50"
+          />
+          <span className="inline-block rounded-full border border-brand-500/40 bg-brand-500/10 px-4 py-1 text-sm font-medium text-brand-300">
+            Portfólio · Wagner Rodrigues
+          </span>
+          <h1 className="mx-auto mt-6 max-w-3xl text-4xl font-extrabold leading-tight text-white sm:text-5xl">
+            Projetos, código e{' '}
+            <span className="bg-gradient-to-r from-brand-400 to-accent-400 bg-clip-text text-transparent">
+              demonstrações
+            </span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-lg text-slate-400">
+            Desenvolvedor full-stack sênior com mais de 40 anos de experiência e foco em
+            inteligência artificial aplicada. Transformo provas de conceito em sistemas confiáveis,
+            observáveis e escaláveis.
+          </p>
+          <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
+            {whatsapp ? (
+              <Button href={whatsapp} target="_blank" rel="noopener">
+                Falar no WhatsApp
+              </Button>
+            ) : (
+              <Button to="/contato">Entrar em contato</Button>
+            )}
+            <Button to="/contato" variant="outline">
+              Contato
+            </Button>
+          </div>
+        </Container>
+      </section>
 
+      {/* Projetos em destaque */}
       <section className="py-16">
-        <Container className="max-w-4xl space-y-12">
-          {/* Cartão de destaque da QuantIA */}
-          <div className="relative overflow-hidden rounded-3xl border border-brand-500/30 bg-gradient-to-br from-ink-800 to-ink-900 p-8 sm:p-10">
+        <Container className="max-w-4xl space-y-6">
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-brand-400">
+            Projetos em destaque
+          </h2>
+
+          <Link
+            to="/portfolio/quantia"
+            className="group relative block overflow-hidden rounded-3xl border border-brand-500/30 bg-gradient-to-br from-ink-800 to-ink-900 p-8 transition-colors hover:border-brand-500/60 sm:p-10"
+          >
             <div
               aria-hidden
               className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-500/20 blur-3xl"
             />
             <div className="relative">
               <span className="text-3xl">🧠</span>
-              <h2 className="mt-4 text-2xl font-bold text-white sm:text-3xl">
-                QuantIA — trading de mercado financeiro com IA
-              </h2>
+              <h3 className="mt-4 flex items-center gap-2 text-2xl font-bold text-white">
+                QuantIA — trading com IA
+                <span className="text-brand-400 opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100">
+                  →
+                </span>
+              </h3>
               <p className="mt-3 max-w-2xl leading-relaxed text-slate-400">
-                Plataforma própria de <Term>trading de mercado financeiro</Term> (ações, ETFs,
-                criptomoedas, forex) com inteligência artificial — RAG, agentes e full-stack. É a
-                prova prática da experiência em IA e arquitetura da CognosBR.
+                Plataforma própria de trading de mercado financeiro com IA (RAG, agentes,
+                full-stack). Demo no ar, com acesso sob solicitação.
               </p>
-
-              <p className="mt-4 text-sm text-slate-500">
-                A demo está no ar em{' '}
-                <a
-                  href={DEMO_URL}
-                  target="_blank"
-                  rel="noopener"
-                  className="font-medium text-brand-400 hover:text-brand-300"
-                >
-                  quantia.cognosbr.com.br
-                </a>
-                . O acesso é liberado mediante solicitação abaixo.
-              </p>
-
-              <DemoAccessForm />
             </div>
-          </div>
+          </Link>
 
-          <Section title="O que é">
-            <P>
-              A QuantIA acompanha o mercado em tempo real, usa IA para analisar e sugerir decisões,
-              e executa estratégias de trading de forma monitorada. O objetivo é tirar a operação do
-              achismo: transformar dados e sinais em estratégias testáveis, com a IA ajudando a
-              interpretar o cenário e a acompanhar as posições.
-            </P>
-          </Section>
-
-          <Section title="Como funciona">
-            <P>
-              O coração é um ciclo contínuo: ingestão de dados de mercado, análise com IA (LLM + RAG
-              + agentes), geração de sinais de estratégia e execução — tudo sob monitoramento, que
-              realimenta a próxima rodada de decisão.
-            </P>
-            <Diagram
-              viewBox="0 0 560 215"
-              label="Ciclo da QuantIA: dados de mercado, análise com IA, estratégia, execução e monitoramento"
-              caption="Na demo, a execução é simulada (paper trading): a conexão com corretora real e a execução de ordens com dinheiro real foram removidas."
-            >
-              <DNode
-                x={8}
-                y={74}
-                w={120}
-                h={52}
-                tone="brand"
-                title="Mercado"
-                sub="preços e dados"
-              />
-              <DNode
-                x={152}
-                y={74}
-                w={128}
-                h={52}
-                tone="accent"
-                title="Análise IA"
-                sub="LLM · RAG · agentes"
-              />
-              <DNode x={304} y={74} w={128} h={52} tone="brand" title="Estratégia" sub="sinais" />
-              <DNode
-                x={456}
-                y={74}
-                w={96}
-                h={52}
-                tone="neutral"
-                title="Execução"
-                sub="paper (demo)"
-              />
-              <DEdge d="M128,100 L152,100" />
-              <DEdge d="M280,100 L304,100" />
-              <DEdge d="M432,100 L456,100" />
-              <DEdge
-                d="M504,126 C504,192 68,192 68,126"
-                muted
-                dashed
-                label="monitora e reavalia"
-                labelX={286}
-                labelY={186}
-              />
-            </Diagram>
-          </Section>
-
-          <Section title="O que dá para ver na demo">
-            <Bullets
-              items={[
-                <>
-                  <Term>Dashboard</Term> — visão geral de posições e indicadores.
-                </>,
-                <>
-                  <Term>Estratégia</Term> — montagem e teste de estratégias de entrada e saída.
-                </>,
-                <>
-                  <Term>Chat com IA</Term> — conversa com o assistente sobre o cenário e os ativos.
-                </>,
-                <>
-                  <Term>Scan e Gráfico</Term> — varredura de oportunidades e análise técnica (incl.
-                  Renko).
-                </>,
-                <>
-                  <Term>Paper trading</Term> — operação simulada, sem dinheiro real.
-                </>,
-                <>
-                  <Term>Perfis e Configuração</Term> — ajustes da plataforma.
-                </>,
-              ]}
-            />
-            <Callout variant="warn" title="Versão sanitizada para demonstração">
-              O acesso a conta/corretora real e a execução de ordens com dinheiro real foram{' '}
-              <Term>removidos do código</Term> desta versão. A demo trabalha com dados públicos e
-              execução simulada (paper), para mostrar a arquitetura e a parte de IA com segurança.
-            </Callout>
-          </Section>
-
-          <Section title="Código">
-            <P>
-              O código-fonte pode ser disponibilizado sob demanda em processos seletivos e conversas
-              técnicas. Em breve, uma parte selecionada deve ir para um repositório público.
-            </P>
-          </Section>
-
-          <div className="rounded-3xl border border-accent-500/30 bg-gradient-to-br from-ink-800 to-ink-900 p-8">
+          <Link
+            to="/clinicas"
+            className="group block rounded-3xl border border-accent-500/30 bg-gradient-to-br from-ink-800 to-ink-900 p-8 transition-colors hover:border-accent-500/60 sm:p-10"
+          >
             <span className="text-3xl">🦷</span>
-            <h2 className="mt-4 text-2xl font-bold text-white">
-              Assistente de WhatsApp para clínicas
-            </h2>
+            <h3 className="mt-4 flex items-center gap-2 text-2xl font-bold text-white">
+              Assistente para clínicas
+              <span className="text-accent-400 opacity-0 transition-all group-hover:translate-x-1 group-hover:opacity-100">
+                →
+              </span>
+            </h3>
             <p className="mt-3 max-w-2xl leading-relaxed text-slate-400">
-              Atendente virtual que agenda consultas, responde sobre convênios e procedimentos e
-              passa a conversa para a pessoa certa — tudo no WhatsApp. Dá para criar uma clínica de
-              teste em minutos e experimentar.
+              Atendente de WhatsApp com IA multi-agente que agenda, remarca e aciona a equipe.
+              Produto da CognosBR, com teste grátis.
             </p>
-            <div className="mt-6">
-              <Button to="/clinicas">Conhecer e testar</Button>
-            </div>
+          </Link>
+        </Container>
+      </section>
+
+      {/* Mais do portfólio */}
+      <section className="border-t border-white/10 bg-ink-900 py-16">
+        <Container>
+          <h2 className="mb-8 text-sm font-semibold uppercase tracking-wider text-brand-400">
+            Mais
+          </h2>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {cards.map((c) => (
+              <LinkCard key={c.to} {...c} />
+            ))}
           </div>
         </Container>
       </section>
