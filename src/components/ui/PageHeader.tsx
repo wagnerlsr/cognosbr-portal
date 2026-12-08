@@ -24,7 +24,7 @@ export function PageHeader({
           </span>
         )}
         <h1 className="mt-2 text-3xl font-extrabold text-white sm:text-5xl">{title}</h1>
-        {subtitle && <p className="mt-4 max-w-2xl text-slate-400">{subtitle}</p>}
+        {subtitle && <p className="mt-4 max-w-2xl text-pretty text-slate-400">{subtitle}</p>}
         {children && <div className="mt-6">{children}</div>}
       </Container>
     </header>
