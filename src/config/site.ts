@@ -11,9 +11,17 @@ export const site = {
   email: 'wagner@cognosbr.com.br',
   foundedYear: 2015,
 
+  // CNPJ da empresa (ativo desde 2022). Preencher para exibir no rodapé e dar
+  // cara mais profissional. Vazio = não aparece. Ex.: '00.000.000/0001-00'.
+  cnpj: '',
+
   // TODO: trocar pelo telefone real (formato internacional, só dígitos: DDI + DDD + número).
   // Ex.: '5511999998888'. Enquanto estiver zerado, o botão do WhatsApp fica desabilitado.
   whatsapp: '5511955595999',
+
+  // WhatsApp da empresa (chip próprio). Vazio = não aparece. Quando preenchido,
+  // aparece como contato adicional na página de Contato. Só dígitos (DDI+DDD+número).
+  whatsappEmpresa: '',
 } as const
 
 /**
@@ -28,9 +36,10 @@ export const repos = {
 /** Monta o link do WhatsApp com mensagem pré-preenchida. '' se não houver número. */
 export function whatsappUrl(
   message = 'Olá, Wagner! Vim pelo site da CognosBR e gostaria de conversar.',
+  numero: string = site.whatsapp,
 ): string {
-  if (!site.whatsapp) return ''
-  return `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(message)}`
+  if (!numero) return ''
+  return `https://wa.me/${numero}?text=${encodeURIComponent(message)}`
 }
 
 export interface NavLink {
