@@ -65,17 +65,19 @@ async function op<T>(path: string, init: RequestInit = {}): Promise<T> {
   return resp.json() as Promise<T>
 }
 
-/** Valida o token tentando listar as sessões. */
-export async function login(token: string): Promise<boolean> {
-  setToken(token)
-  try {
-    await op('/api/op/sessions?limit=1')
-    return true
-  } catch (e) {
-    clearToken()
-    if (e instanceof AuthError) return false
-    throw e
-  }
+/** Faz login com usuário e senha; guarda o token devolvido. */
+export async function loginUser(user: string, senha: string): Promise<boolean> {
+  if (!BASE) throw new Error('Assistente não configurado.')
+  const resp = await fetch(`${BASE}/api/op/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ user, senha }),
+  })
+  if (resp.status === 403) return false
+  if (!resp.ok) throw new Error(`Erro ${resp.status}`)
+  const data = (await resp.json()) as { token: string }
+  setToken(data.token)
+  return true
 }
 
 export async function listSessions(): Promise<SessionRow[]> {

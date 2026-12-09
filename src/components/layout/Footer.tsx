@@ -43,6 +43,10 @@ export function Footer() {
       <div className="border-t border-white/5 py-4 text-center text-xs text-slate-500">
         © {year} {site.name}. Todos os direitos reservados.
         {site.cnpj && <span> · CNPJ {site.cnpj}</span>}
+        {' · '}
+        <Link to="/intranet" className="hover:text-brand-400">
+          Intranet
+        </Link>
       </div>
     </footer>
   )

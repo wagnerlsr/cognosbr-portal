@@ -8,7 +8,7 @@ import {
   getToken,
   intranetDisponivel,
   listSessions,
-  login,
+  loginUser,
   say,
   setTakeover,
   type MessageRow,
@@ -59,18 +59,19 @@ function Tela({ children }: { children: React.ReactNode }) {
 }
 
 function Login({ onEntrar }: { onEntrar: () => void }) {
+  const [user, setUser] = useState('')
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [busy, setBusy] = useState(false)
 
   async function entrar() {
-    if (!senha || busy) return
+    if (!user || !senha || busy) return
     setBusy(true)
     setErro('')
     try {
-      const ok = await login(senha.trim())
+      const ok = await loginUser(user.trim(), senha)
       if (ok) onEntrar()
-      else setErro('Senha incorreta.')
+      else setErro('Usuário ou senha inválidos.')
     } catch {
       setErro('Não consegui conectar. Tente de novo.')
     } finally {
@@ -85,12 +86,22 @@ function Login({ onEntrar }: { onEntrar: () => void }) {
         <h1 className="text-center text-xl font-bold text-white">Intranet CognosBR</h1>
         <p className="mt-1 text-center text-sm text-slate-400">Acesso restrito à equipe.</p>
         <input
+          type="email"
+          value={user}
+          onChange={(e) => setUser(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && entrar()}
+          placeholder="E-mail"
+          autoComplete="username"
+          className="mt-6 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-brand-400 focus:outline-none"
+        />
+        <input
           type="password"
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && entrar()}
-          placeholder="Senha de acesso"
-          className="mt-6 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-brand-400 focus:outline-none"
+          placeholder="Senha"
+          autoComplete="current-password"
+          className="mt-3 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-brand-400 focus:outline-none"
         />
         {erro && <p className="mt-2 text-sm text-red-400">{erro}</p>}
         <button
