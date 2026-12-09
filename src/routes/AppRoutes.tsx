@@ -8,6 +8,7 @@ import { DomainPage } from '@/pages/Conhecimentos/DomainPage'
 import { TopicPage } from '@/pages/Conhecimentos/TopicPage'
 import { Contato } from '@/pages/Contato/Contato'
 import { Home } from '@/pages/Home/Home'
+import { Intranet } from '@/pages/Intranet/Intranet'
 import { Kit } from '@/pages/Kit/Kit'
 import { NotFound } from '@/pages/NotFound'
 import { Portfolio } from '@/pages/Portfolio/Portfolio'
@@ -26,6 +27,8 @@ export function AppRoutes() {
     <>
       <ScrollToTop />
       <Routes>
+        {/* Intranet: fora do layout público (sem header/rodapé/chat). */}
+        <Route path="/intranet" element={<Intranet />} />
         <Route element={<MainLayout />}>
           <Route
             path="/"

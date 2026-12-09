@@ -1,0 +1,106 @@
+/**
+ * Cliente da intranet: fala com os endpoints de operador do assistente
+ * (chat.cognosbr.com.br). A "senha" da intranet é o token de operador, guardado
+ * no localStorage e enviado no header x-operator-token.
+ */
+
+const BASE = import.meta.env.VITE_ASSISTANT_URL as string | undefined
+const TOKEN_KEY = 'cognosbr_op_token'
+
+export function getToken(): string {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
+export function setToken(token: string): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, token)
+  } catch {
+    /* ignora */
+  }
+}
+
+export function clearToken(): void {
+  try {
+    localStorage.removeItem(TOKEN_KEY)
+  } catch {
+    /* ignora */
+  }
+}
+
+export interface SessionRow {
+  session_id: string
+  ultima_em: string
+  total: number
+  ultima_msg: string
+  ultima_role: string
+  humano: boolean
+}
+
+export interface MessageRow {
+  id: number
+  role: string
+  conteudo: string
+  criado_em: string
+}
+
+class AuthError extends Error {}
+export { AuthError }
+
+async function op<T>(path: string, init: RequestInit = {}): Promise<T> {
+  if (!BASE) throw new Error('Assistente não configurado.')
+  const resp = await fetch(`${BASE}${path}`, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-operator-token': getToken(),
+      ...(init.headers || {}),
+    },
+  })
+  if (resp.status === 403) throw new AuthError('Acesso negado.')
+  if (!resp.ok) throw new Error(`Erro ${resp.status}`)
+  return resp.json() as Promise<T>
+}
+
+/** Valida o token tentando listar as sessões. */
+export async function login(token: string): Promise<boolean> {
+  setToken(token)
+  try {
+    await op('/api/op/sessions?limit=1')
+    return true
+  } catch (e) {
+    clearToken()
+    if (e instanceof AuthError) return false
+    throw e
+  }
+}
+
+export async function listSessions(): Promise<SessionRow[]> {
+  const data = await op<{ sessions: SessionRow[] }>('/api/op/sessions?limit=50')
+  return data.sessions
+}
+
+export async function getMessages(
+  sessionId: string,
+): Promise<{ humano: boolean; messages: MessageRow[] }> {
+  return op(`/api/op/messages?session_id=${encodeURIComponent(sessionId)}`)
+}
+
+export async function say(sessionId: string, text: string): Promise<void> {
+  await op('/api/op/say', {
+    method: 'POST',
+    body: JSON.stringify({ session_id: sessionId, text }),
+  })
+}
+
+export async function setTakeover(sessionId: string, on: boolean): Promise<void> {
+  await op('/api/op/takeover', {
+    method: 'POST',
+    body: JSON.stringify({ session_id: sessionId, on }),
+  })
+}
+
+export const intranetDisponivel = Boolean(BASE)

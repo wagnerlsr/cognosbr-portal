@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 
 interface Message {
-  role: 'user' | 'assistant'
+  role: 'user' | 'assistant' | 'operator'
   content: string
 }
 
@@ -32,11 +32,58 @@ export function ChatWidget() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
+  const [human, setHuman] = useState(false)
   const endRef = useRef<HTMLDivElement>(null)
+  const lastOpId = useRef(0)
+  const primed = useRef(false)
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, open])
+
+  // Enquanto o chat está aberto, busca falas do operador (atendente) e avisa se
+  // um humano assumiu a conversa.
+  useEffect(() => {
+    if (!open || !ASSISTANT_URL) return
+    let parar = false
+    async function poll() {
+      try {
+        const sid = getSessionId()
+        const r = await fetch(
+          `${ASSISTANT_URL}/api/chat/updates?session_id=${sid}&after_id=${lastOpId.current}`,
+        )
+        if (!r.ok) return
+        const data = await r.json()
+        if (parar) return
+        setHuman(Boolean(data.humano))
+        const novas = (data.messages ?? []) as { id: number; conteudo: string }[]
+        if (novas.length) {
+          const maxId = Math.max(...novas.map((m) => m.id))
+          if (!primed.current) {
+            // primeira passada só marca o ponto de partida (não repete o passado)
+            primed.current = true
+            lastOpId.current = maxId
+            return
+          }
+          lastOpId.current = maxId
+          setMessages((prev) => [
+            ...prev,
+            ...novas.map((m) => ({ role: 'operator' as const, content: m.conteudo })),
+          ])
+        } else {
+          primed.current = true
+        }
+      } catch {
+        /* ignora */
+      }
+    }
+    poll()
+    const t = setInterval(poll, 4000)
+    return () => {
+      parar = true
+      clearInterval(t)
+    }
+  }, [open])
 
   if (!ASSISTANT_URL) return null
 
@@ -80,6 +127,8 @@ export function ChatWidget() {
               }
               return copia
             })
+          } else if (evento.type === 'human') {
+            setHuman(true)
           }
         }
       }
@@ -97,6 +146,13 @@ export function ChatWidget() {
       })
     } finally {
       setBusy(false)
+      // Remove o balão vazio do assistente quando o bot não respondeu (ex.: um
+      // atendente assumiu — a resposta chega pelo polling).
+      setMessages((prev) => {
+        const ultima = prev[prev.length - 1]
+        if (ultima?.role === 'assistant' && ultima.content === '') return prev.slice(0, -1)
+        return prev
+      })
     }
   }
 
@@ -125,22 +181,35 @@ export function ChatWidget() {
                 serviços — e deixe seu contato se quiser falar com o Wagner.
               </p>
             )}
-            {messages.map((m, i) => (
-              <div
-                key={i}
-                className={m.role === 'user' ? 'flex justify-end' : 'flex justify-start'}
-              >
-                {m.role === 'user' ? (
+            {human && (
+              <p className="rounded-lg bg-accent-500/15 px-3 py-2 text-center text-xs font-medium text-accent-200">
+                👤 Um atendente entrou na conversa.
+              </p>
+            )}
+            {messages.map((m, i) =>
+              m.role === 'user' ? (
+                <div key={i} className="flex justify-end">
                   <div className="max-w-[85%] rounded-2xl rounded-br-sm bg-brand-500/90 px-3 py-2 text-sm text-white">
                     {m.content}
                   </div>
-                ) : (
+                </div>
+              ) : m.role === 'operator' ? (
+                <div key={i} className="flex justify-start">
+                  <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-accent-500/90 px-3 py-2 text-sm text-white">
+                    <span className="mb-0.5 block text-[10px] font-semibold uppercase tracking-wide opacity-80">
+                      Atendente
+                    </span>
+                    {m.content}
+                  </div>
+                </div>
+              ) : (
+                <div key={i} className="flex justify-start">
                   <div className="max-w-[85%] space-y-1 rounded-2xl rounded-bl-sm bg-white/5 px-3 py-2 text-sm text-slate-100 [&>:first-child]:mt-0 [&>:last-child]:mb-0 [&_a]:text-brand-300 [&_a]:underline [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_ol]:list-decimal [&_ol]:pl-4 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:pl-4">
                     {m.content ? <ReactMarkdown>{m.content}</ReactMarkdown> : busy ? '…' : ''}
                   </div>
-                )}
-              </div>
-            ))}
+                </div>
+              ),
+            )}
             <div ref={endRef} />
           </div>
 

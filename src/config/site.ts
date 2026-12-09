@@ -13,7 +13,7 @@ export const site = {
 
   // CNPJ da empresa (ativo desde 2022). Preencher para exibir no rodapé e dar
   // cara mais profissional. Vazio = não aparece. Ex.: '00.000.000/0001-00'.
-  cnpj: '',
+  cnpj: '45.569.099/0001-85',
 
   // TODO: trocar pelo telefone real (formato internacional, só dígitos: DDI + DDD + número).
   // Ex.: '5511999998888'. Enquanto estiver zerado, o botão do WhatsApp fica desabilitado.
