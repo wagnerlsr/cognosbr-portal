@@ -45,6 +45,12 @@ export function Header() {
               CognosBR ↗
             </Link>
           )}
+          <Link
+            to="/intranet"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1 text-sm font-medium text-slate-300 transition-colors hover:border-brand-400/50 hover:text-brand-400"
+          >
+            🔒 Intranet
+          </Link>
         </nav>
 
         <Link
@@ -94,6 +100,13 @@ export function Header() {
                 CognosBR ↗
               </Link>
             )}
+            <Link
+              to="/intranet"
+              onClick={() => setOpen(false)}
+              className="mt-1 rounded-lg border border-white/15 px-3 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5"
+            >
+              🔒 Intranet
+            </Link>
           </Container>
         </nav>
       )}

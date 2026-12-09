@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import logo from '@/assets/logo.png'
 import {
@@ -111,6 +112,12 @@ function Login({ onEntrar }: { onEntrar: () => void }) {
         >
           {busy ? 'Entrando…' : 'Entrar'}
         </button>
+        <Link
+          to="/"
+          className="mt-4 block text-center text-xs text-slate-500 hover:text-slate-300"
+        >
+          ← Voltar ao site
+        </Link>
       </div>
     </Tela>
   )
@@ -190,9 +197,14 @@ function Painel({ onSair }: { onSair: () => void }) {
           <img src={logo} alt="" className="h-8 w-8 rounded-lg" />
           <span className="font-semibold text-white">Intranet · Conversas</span>
         </div>
-        <button onClick={sair} className="text-sm text-slate-400 hover:text-white">
-          Sair
-        </button>
+        <div className="flex items-center gap-5">
+          <Link to="/" className="text-sm text-slate-400 hover:text-white">
+            ← Voltar ao site
+          </Link>
+          <button onClick={sair} className="text-sm text-slate-400 hover:text-white">
+            Sair
+          </button>
+        </div>
       </header>
 
       <div className="flex min-h-0 flex-1">
