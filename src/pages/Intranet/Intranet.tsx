@@ -16,6 +16,8 @@ import {
   type SessionRow,
 } from '@/lib/intranet'
 
+type View = 'inicio' | 'conversas'
+
 function rotulo(sessionId: string): string {
   if (sessionId.startsWith('wa:')) {
     const num = sessionId.slice(3).split('@')[0]
@@ -37,7 +39,7 @@ function hora(iso: string): string {
   }
 }
 
-/** Intranet da CognosBR: acompanhar e assumir as conversas do chat do site. */
+/** Intranet da CognosBR: área interna (login) com o que não é público. */
 export function Intranet() {
   const [autenticado, setAutenticado] = useState(() => Boolean(getToken()))
 
@@ -50,7 +52,7 @@ export function Intranet() {
   }
 
   if (!autenticado) return <Login onEntrar={() => setAutenticado(true)} />
-  return <Painel onSair={() => setAutenticado(false)} />
+  return <Shell onSair={() => setAutenticado(false)} />
 }
 
 function Tela({ children }: { children: React.ReactNode }) {
@@ -123,7 +125,145 @@ function Login({ onEntrar }: { onEntrar: () => void }) {
   )
 }
 
-function Painel({ onSair }: { onSair: () => void }) {
+const MENU: { id: View; label: string; icon: string; pronto: boolean }[] = [
+  { id: 'inicio', label: 'Início', icon: '🏠', pronto: true },
+  { id: 'conversas', label: 'Conversas do site', icon: '💬', pronto: true },
+]
+
+const EM_BREVE: { label: string; icon: string }[] = [
+  { label: 'Clientes', icon: '👥' },
+  { label: 'Dados das clínicas', icon: '🏥' },
+]
+
+function Shell({ onSair }: { onSair: () => void }) {
+  const [view, setView] = useState<View>('inicio')
+
+  function sair() {
+    clearToken()
+    onSair()
+  }
+
+  return (
+    <div className="flex h-svh flex-col bg-ink-900 text-slate-100">
+      <header className="flex items-center justify-between border-b border-white/10 bg-ink-800 px-5 py-3">
+        <div className="flex items-center gap-3">
+          <img src={logo} alt="" className="h-8 w-8 rounded-lg" />
+          <span className="font-semibold text-white">Intranet CognosBR</span>
+        </div>
+        <div className="flex items-center gap-5">
+          <Link to="/" className="text-sm text-slate-400 hover:text-white">
+            ← Voltar ao site
+          </Link>
+          <button onClick={sair} className="text-sm text-slate-400 hover:text-white">
+            Sair
+          </button>
+        </div>
+      </header>
+
+      <div className="flex min-h-0 flex-1">
+        <aside className="w-56 shrink-0 space-y-1 border-r border-white/10 bg-ink-800/50 p-3">
+          {MENU.map((m) => (
+            <button
+              key={m.id}
+              onClick={() => setView(m.id)}
+              className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors ${
+                view === m.id ? 'bg-white/10 font-medium text-white' : 'text-slate-300 hover:bg-white/5'
+              }`}
+            >
+              <span>{m.icon}</span>
+              {m.label}
+            </button>
+          ))}
+          <p className="px-3 pb-1 pt-4 text-[10px] uppercase tracking-wide text-slate-600">Em breve</p>
+          {EM_BREVE.map((m) => (
+            <div
+              key={m.label}
+              className="flex w-full cursor-not-allowed items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-600"
+            >
+              <span>{m.icon}</span>
+              {m.label}
+            </div>
+          ))}
+        </aside>
+
+        <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          {view === 'inicio' ? <Inicio onAbrir={setView} /> : <Conversas onExpira={sair} />}
+        </main>
+      </div>
+    </div>
+  )
+}
+
+function Inicio({ onAbrir }: { onAbrir: (v: View) => void }) {
+  return (
+    <div className="overflow-y-auto p-8">
+      <h1 className="text-xl font-bold text-white">Bem-vindo à intranet</h1>
+      <p className="mt-1 text-sm text-slate-400">
+        Área interna da CognosBR. Escolha o que quer acessar.
+      </p>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <CardLink
+          icon="💬"
+          titulo="Conversas do site"
+          desc="Acompanhe quem está conversando no chat e assuma quando quiser."
+          onClick={() => onAbrir('conversas')}
+        />
+        <CardLink
+          icon="👥"
+          titulo="Clientes"
+          desc="Base de clientes e histórico."
+          emBreve
+        />
+        <CardLink
+          icon="🏥"
+          titulo="Dados das clínicas"
+          desc="Visão das clínicas atendidas."
+          emBreve
+        />
+      </div>
+    </div>
+  )
+}
+
+function CardLink({
+  icon,
+  titulo,
+  desc,
+  onClick,
+  emBreve,
+}: {
+  icon: string
+  titulo: string
+  desc: string
+  onClick?: () => void
+  emBreve?: boolean
+}) {
+  const base = 'rounded-2xl border border-white/10 p-5 text-left'
+  if (emBreve) {
+    return (
+      <div className={`${base} bg-white/[0.02]`}>
+        <div className="text-2xl">{icon}</div>
+        <h2 className="mt-2 font-semibold text-slate-400">{titulo}</h2>
+        <p className="mt-1 text-sm text-slate-600">{desc}</p>
+        <span className="mt-3 inline-block rounded-full bg-white/5 px-2 py-0.5 text-[10px] uppercase tracking-wide text-slate-500">
+          Em breve
+        </span>
+      </div>
+    )
+  }
+  return (
+    <button
+      onClick={onClick}
+      className={`${base} bg-white/5 transition-colors hover:border-brand-400/50 hover:bg-white/10`}
+    >
+      <div className="text-2xl">{icon}</div>
+      <h2 className="mt-2 font-semibold text-white">{titulo}</h2>
+      <p className="mt-1 text-sm text-slate-400">{desc}</p>
+    </button>
+  )
+}
+
+function Conversas({ onExpira }: { onExpira: () => void }) {
   const [sessoes, setSessoes] = useState<SessionRow[]>([])
   const [sel, setSel] = useState<string | null>(null)
   const [mensagens, setMensagens] = useState<MessageRow[]>([])
@@ -131,16 +271,11 @@ function Painel({ onSair }: { onSair: () => void }) {
   const [texto, setTexto] = useState('')
   const endRef = useRef<HTMLDivElement>(null)
 
-  function sair() {
-    clearToken()
-    onSair()
-  }
-
   const carregarSessoes = useCallback(async () => {
     try {
       setSessoes(await listSessions())
     } catch (e) {
-      if (e instanceof AuthError) sair()
+      if (e instanceof AuthError) onExpira()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -151,19 +286,17 @@ function Painel({ onSair }: { onSair: () => void }) {
       setMensagens(data.messages)
       setHumano(data.humano)
     } catch (e) {
-      if (e instanceof AuthError) sair()
+      if (e instanceof AuthError) onExpira()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  // Lista de sessões: carrega e atualiza a cada 10s.
   useEffect(() => {
     carregarSessoes()
     const t = setInterval(carregarSessoes, 10000)
     return () => clearInterval(t)
   }, [carregarSessoes])
 
-  // Conversa selecionada: carrega e atualiza a cada 4s.
   useEffect(() => {
     if (!sel) return
     carregarMensagens(sel)
@@ -191,102 +324,83 @@ function Painel({ onSair }: { onSair: () => void }) {
   }
 
   return (
-    <div className="flex h-svh flex-col bg-ink-900 text-slate-100">
-      <header className="flex items-center justify-between border-b border-white/10 bg-ink-800 px-5 py-3">
-        <div className="flex items-center gap-3">
-          <img src={logo} alt="" className="h-8 w-8 rounded-lg" />
-          <span className="font-semibold text-white">Intranet · Conversas</span>
-        </div>
-        <div className="flex items-center gap-5">
-          <Link to="/" className="text-sm text-slate-400 hover:text-white">
-            ← Voltar ao site
-          </Link>
-          <button onClick={sair} className="text-sm text-slate-400 hover:text-white">
-            Sair
-          </button>
-        </div>
-      </header>
-
-      <div className="flex min-h-0 flex-1">
-        {/* Lista de sessões */}
-        <aside className="w-72 shrink-0 overflow-y-auto border-r border-white/10 bg-ink-800/50">
-          {sessoes.length === 0 && (
-            <p className="p-4 text-sm text-slate-500">Nenhuma conversa ainda.</p>
-          )}
-          {sessoes.map((s) => (
-            <button
-              key={s.session_id}
-              onClick={() => setSel(s.session_id)}
-              className={`block w-full border-b border-white/5 px-4 py-3 text-left transition-colors hover:bg-white/5 ${
-                sel === s.session_id ? 'bg-white/10' : ''
-              }`}
-            >
-              <div className="flex items-center justify-between">
-                <span className="truncate text-sm font-medium text-white">
-                  {rotulo(s.session_id)}
+    <div className="flex h-full min-h-0 w-full">
+      <aside className="w-72 shrink-0 overflow-y-auto border-r border-white/10 bg-ink-800/30">
+        {sessoes.length === 0 && (
+          <p className="p-4 text-sm text-slate-500">Nenhuma conversa ainda.</p>
+        )}
+        {sessoes.map((s) => (
+          <button
+            key={s.session_id}
+            onClick={() => setSel(s.session_id)}
+            className={`block w-full border-b border-white/5 px-4 py-3 text-left transition-colors hover:bg-white/5 ${
+              sel === s.session_id ? 'bg-white/10' : ''
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <span className="truncate text-sm font-medium text-white">
+                {rotulo(s.session_id)}
+              </span>
+              {s.humano && (
+                <span className="ml-2 shrink-0 rounded-full bg-accent-500/20 px-2 py-0.5 text-[10px] font-semibold text-accent-300">
+                  você
                 </span>
-                {s.humano && (
-                  <span className="ml-2 shrink-0 rounded-full bg-accent-500/20 px-2 py-0.5 text-[10px] font-semibold text-accent-300">
-                    você
-                  </span>
-                )}
-              </div>
-              <p className="mt-1 truncate text-xs text-slate-400">{s.ultima_msg}</p>
-              <p className="mt-1 text-[10px] text-slate-500">{hora(s.ultima_em)}</p>
-            </button>
-          ))}
-        </aside>
-
-        {/* Conversa */}
-        <section className="flex min-w-0 flex-1 flex-col">
-          {!sel ? (
-            <div className="flex flex-1 items-center justify-center text-sm text-slate-500">
-              Selecione uma conversa à esquerda.
+              )}
             </div>
-          ) : (
-            <>
-              <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
-                <span className="text-sm font-medium text-white">{rotulo(sel)}</span>
-                <button
-                  onClick={alternarAssumir}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
-                    humano
-                      ? 'bg-white/10 text-slate-200 hover:bg-white/20'
-                      : 'bg-accent-500 text-white hover:bg-accent-600'
-                  }`}
-                >
-                  {humano ? 'Devolver ao assistente' : 'Assumir conversa'}
-                </button>
-              </div>
+            <p className="mt-1 truncate text-xs text-slate-400">{s.ultima_msg}</p>
+            <p className="mt-1 text-[10px] text-slate-500">{hora(s.ultima_em)}</p>
+          </button>
+        ))}
+      </aside>
 
-              <div className="flex-1 space-y-3 overflow-y-auto p-5">
-                {mensagens.map((m) => (
-                  <Balao key={m.id} m={m} />
-                ))}
-                <div ref={endRef} />
-              </div>
+      <section className="flex min-w-0 flex-1 flex-col">
+        {!sel ? (
+          <div className="flex flex-1 items-center justify-center text-sm text-slate-500">
+            Selecione uma conversa à esquerda.
+          </div>
+        ) : (
+          <>
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+              <span className="text-sm font-medium text-white">{rotulo(sel)}</span>
+              <button
+                onClick={alternarAssumir}
+                className={`rounded-lg px-3 py-1.5 text-sm font-medium ${
+                  humano
+                    ? 'bg-white/10 text-slate-200 hover:bg-white/20'
+                    : 'bg-accent-500 text-white hover:bg-accent-600'
+                }`}
+              >
+                {humano ? 'Devolver ao assistente' : 'Assumir conversa'}
+              </button>
+            </div>
 
-              <div className="flex items-center gap-2 border-t border-white/10 p-3">
-                <input
-                  value={texto}
-                  onChange={(e) => setTexto(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && enviar()}
-                  placeholder={
-                    humano ? 'Responder ao visitante…' : 'Responder (vai assumir a conversa)…'
-                  }
-                  className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-brand-400 focus:outline-none"
-                />
-                <button
-                  onClick={enviar}
-                  className="rounded-lg bg-gradient-to-r from-brand-500 to-accent-500 px-4 py-2 text-sm font-medium text-white"
-                >
-                  Enviar
-                </button>
-              </div>
-            </>
-          )}
-        </section>
-      </div>
+            <div className="flex-1 space-y-3 overflow-y-auto p-5">
+              {mensagens.map((m) => (
+                <Balao key={m.id} m={m} />
+              ))}
+              <div ref={endRef} />
+            </div>
+
+            <div className="flex items-center gap-2 border-t border-white/10 p-3">
+              <input
+                value={texto}
+                onChange={(e) => setTexto(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && enviar()}
+                placeholder={
+                  humano ? 'Responder ao visitante…' : 'Responder (vai assumir a conversa)…'
+                }
+                className="flex-1 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100 placeholder:text-slate-500 focus:border-brand-400 focus:outline-none"
+              />
+              <button
+                onClick={enviar}
+                className="rounded-lg bg-gradient-to-r from-brand-500 to-accent-500 px-4 py-2 text-sm font-medium text-white"
+              >
+                Enviar
+              </button>
+            </div>
+          </>
+        )}
+      </section>
     </div>
   )
 }
