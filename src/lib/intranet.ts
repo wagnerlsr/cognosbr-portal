@@ -105,4 +105,54 @@ export async function setTakeover(sessionId: string, on: boolean): Promise<void>
   })
 }
 
+// --- Feiras / eventos -------------------------------------------------------
+
+export interface Feira {
+  id: number
+  nome: string
+  local: string | null
+  inicio: string | null
+  fim: string | null
+  url: string | null
+  publico: string | null
+  observacoes: string | null
+  expositores?: number
+}
+
+export interface Expositor {
+  id: number
+  feira_id: number
+  nome: string
+  estande: string | null
+  segmento: string | null
+  contato: string | null
+  site: string | null
+  interesse: string | null
+  observacoes: string | null
+}
+
+export async function listFeiras(): Promise<Feira[]> {
+  return (await op<{ feiras: Feira[] }>('/api/op/feiras')).feiras
+}
+
+export async function getFeira(id: number): Promise<{ feira: Feira; expositores: Expositor[] }> {
+  return op(`/api/op/feiras/${id}`)
+}
+
+export async function criarFeira(dados: Partial<Feira>): Promise<Feira> {
+  return op('/api/op/feiras', { method: 'POST', body: JSON.stringify(dados) })
+}
+
+export async function excluirFeira(id: number): Promise<void> {
+  await op(`/api/op/feiras/${id}`, { method: 'DELETE' })
+}
+
+export async function criarExpositor(feiraId: number, dados: Partial<Expositor>): Promise<Expositor> {
+  return op(`/api/op/feiras/${feiraId}/expositores`, { method: 'POST', body: JSON.stringify(dados) })
+}
+
+export async function excluirExpositor(id: number): Promise<void> {
+  await op(`/api/op/expositores/${id}`, { method: 'DELETE' })
+}
+
 export const intranetDisponivel = Boolean(BASE)

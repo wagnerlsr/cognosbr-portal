@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import logo from '@/assets/logo.png'
+import { Feiras } from '@/pages/Intranet/Feiras'
 import {
   AuthError,
   clearToken,
@@ -16,7 +17,7 @@ import {
   type SessionRow,
 } from '@/lib/intranet'
 
-type View = 'inicio' | 'conversas'
+type View = 'inicio' | 'conversas' | 'feiras'
 
 function rotulo(sessionId: string): string {
   if (sessionId.startsWith('wa:')) {
@@ -128,6 +129,7 @@ function Login({ onEntrar }: { onEntrar: () => void }) {
 const MENU: { id: View; label: string; icon: string; pronto: boolean }[] = [
   { id: 'inicio', label: 'Início', icon: '🏠', pronto: true },
   { id: 'conversas', label: 'Conversas do site', icon: '💬', pronto: true },
+  { id: 'feiras', label: 'Feiras e eventos', icon: '🎪', pronto: true },
 ]
 
 const EM_BREVE: { label: string; icon: string }[] = [
@@ -187,7 +189,13 @@ function Shell({ onSair }: { onSair: () => void }) {
         </aside>
 
         <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-          {view === 'inicio' ? <Inicio onAbrir={setView} /> : <Conversas onExpira={sair} />}
+          {view === 'inicio' ? (
+            <Inicio onAbrir={setView} />
+          ) : view === 'conversas' ? (
+            <Conversas onExpira={sair} />
+          ) : (
+            <Feiras onExpira={sair} />
+          )}
         </main>
       </div>
     </div>
@@ -207,6 +215,12 @@ function Inicio({ onAbrir }: { onAbrir: (v: View) => void }) {
           titulo="Conversas do site"
           desc="Acompanhe quem está conversando no chat e assuma quando quiser."
           onClick={() => onAbrir('conversas')}
+        />
+        <CardLink
+          icon="🎪"
+          titulo="Feiras e eventos"
+          desc="Feiras, expositores e ideias de oferta para prospectar."
+          onClick={() => onAbrir('feiras')}
         />
         <CardLink
           icon="👥"
