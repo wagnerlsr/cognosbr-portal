@@ -7,6 +7,7 @@ import { Conhecimentos } from '@/pages/Conhecimentos/Conhecimentos'
 import { DomainPage } from '@/pages/Conhecimentos/DomainPage'
 import { TopicPage } from '@/pages/Conhecimentos/TopicPage'
 import { Contato } from '@/pages/Contato/Contato'
+import { FeiraDemo } from '@/pages/FeiraDemo/FeiraDemo'
 import { Home } from '@/pages/Home/Home'
 import { Intranet } from '@/pages/Intranet/Intranet'
 import { Kit } from '@/pages/Kit/Kit'
@@ -27,8 +28,9 @@ export function AppRoutes() {
     <>
       <ScrollToTop />
       <Routes>
-        {/* Intranet: fora do layout público (sem header/rodapé/chat). */}
+        {/* Intranet e demo de feira: fora do layout público (sem header/rodapé/chat). */}
         <Route path="/intranet" element={<Intranet />} />
+        <Route path="/feira/:id" element={<FeiraDemo />} />
         <Route element={<MainLayout />}>
           <Route
             path="/"

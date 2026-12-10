@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 
 import {
+  atualizarExpositor,
   AuthError,
   criarExpositor,
   criarFeira,
@@ -221,6 +222,7 @@ function DetalheFeira({
 }) {
   const { feira, expositores } = dados
   const [addExp, setAddExp] = useState(false)
+  const [editando, setEditando] = useState<Expositor | null>(null)
 
   async function removerExp(id: number) {
     if (!confirm('Remover este expositor?')) return
@@ -292,6 +294,17 @@ function DetalheFeira({
         />
       )}
 
+      {editando && (
+        <EditarExpositor
+          exp={editando}
+          onPronto={() => {
+            setEditando(null)
+            onRecarregar()
+          }}
+          onFechar={() => setEditando(null)}
+        />
+      )}
+
       {expositores.length === 0 ? (
         <p className="mt-3 text-sm text-slate-500">Nenhum expositor cadastrado ainda.</p>
       ) : (
@@ -322,15 +335,26 @@ function DetalheFeira({
                         ↗
                       </a>
                     )}
+                    {e.dossie && (
+                      <span title="Tem dossiê / demo pronta" className="ml-1 text-xs">
+                        🤖
+                      </span>
+                    )}
                   </td>
                   <td className="py-2 pr-3 text-slate-400">{e.segmento ?? '—'}</td>
                   <td className="py-2 pr-3 text-slate-400">{e.estande ?? '—'}</td>
                   <td className="py-2 pr-3 text-slate-400">{e.contato ?? '—'}</td>
                   <td className="py-2 pr-3 text-slate-400">{e.interesse ?? '—'}</td>
-                  <td className="py-2">
+                  <td className="py-2 text-right whitespace-nowrap">
+                    <button
+                      onClick={() => setEditando(e)}
+                      className="text-xs text-slate-400 hover:text-white"
+                    >
+                      editar
+                    </button>
                     <button
                       onClick={() => removerExp(e.id)}
-                      className="text-xs text-slate-500 hover:text-red-400"
+                      className="ml-3 text-xs text-slate-500 hover:text-red-400"
                     >
                       ✕
                     </button>
@@ -341,6 +365,119 @@ function DetalheFeira({
           </table>
         </div>
       )}
+    </div>
+  )
+}
+
+function EditarExpositor({
+  exp,
+  onPronto,
+  onFechar,
+}: {
+  exp: Expositor
+  onPronto: () => void
+  onFechar: () => void
+}) {
+  const [v, setV] = useState({
+    segmento: exp.segmento ?? '',
+    estande: exp.estande ?? '',
+    contato: exp.contato ?? '',
+    site: exp.site ?? '',
+    interesse: exp.interesse ?? '',
+    dossie: exp.dossie ?? '',
+  })
+  const [busy, setBusy] = useState(false)
+  const [copiado, setCopiado] = useState(false)
+  const set = (k: keyof typeof v) => (e: { target: { value: string } }) =>
+    setV((a) => ({ ...a, [k]: e.target.value }))
+
+  const linkDemo = `${window.location.origin}/feira/${exp.id}`
+
+  async function salvar() {
+    if (busy) return
+    setBusy(true)
+    try {
+      await atualizarExpositor(exp.id, { nome: exp.nome, ...v })
+      onPronto()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function copiar() {
+    try {
+      await navigator.clipboard.writeText(linkDemo)
+      setCopiado(true)
+      setTimeout(() => setCopiado(false), 1500)
+    } catch {
+      /* ignora */
+    }
+  }
+
+  return (
+    <div className="mt-3 space-y-3 rounded-lg border border-brand-400/30 bg-white/[0.03] p-4">
+      <div className="flex items-center justify-between">
+        <h4 className="font-semibold text-white">{exp.nome}</h4>
+        <button onClick={onFechar} className="text-xs text-slate-400 hover:text-white">
+          fechar
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <input className={INPUT} placeholder="Segmento" value={v.segmento} onChange={set('segmento')} />
+        <input className={INPUT} placeholder="Estande" value={v.estande} onChange={set('estande')} />
+        <input className={INPUT} placeholder="Contato" value={v.contato} onChange={set('contato')} />
+        <input className={INPUT} placeholder="Site" value={v.site} onChange={set('site')} />
+      </div>
+      <input
+        className={INPUT}
+        placeholder="Interesse / ideia de oferta"
+        value={v.interesse}
+        onChange={set('interesse')}
+      />
+
+      <div>
+        <label className="mb-1 block text-xs text-slate-400">
+          Dossiê (base que o assistente usa pra responder como a empresa)
+        </label>
+        <textarea
+          className={INPUT}
+          rows={8}
+          placeholder="Cole aqui o que a empresa faz, produtos, diferenciais, contato…"
+          value={v.dossie}
+          onChange={set('dossie')}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-xs">
+        <span className="text-slate-400">Demo:</span>
+        <code className="text-brand-300">{linkDemo}</code>
+        <a
+          href={linkDemo}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded bg-white/10 px-2 py-1 text-slate-200 hover:bg-white/20"
+        >
+          Abrir
+        </a>
+        <button
+          onClick={copiar}
+          className="rounded bg-white/10 px-2 py-1 text-slate-200 hover:bg-white/20"
+        >
+          {copiado ? 'Copiado!' : 'Copiar link'}
+        </button>
+        {!v.dossie.trim() && (
+          <span className="text-amber-400">⚠ sem dossiê, a demo responde pouco</span>
+        )}
+      </div>
+
+      <button
+        onClick={salvar}
+        disabled={busy}
+        className="rounded-lg bg-gradient-to-r from-brand-500 to-accent-500 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+      >
+        {busy ? 'Salvando…' : 'Salvar'}
+      </button>
     </div>
   )
 }

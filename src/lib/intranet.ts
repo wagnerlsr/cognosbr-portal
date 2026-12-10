@@ -129,6 +129,7 @@ export interface Expositor {
   site: string | null
   interesse: string | null
   observacoes: string | null
+  dossie: string | null
 }
 
 export async function listFeiras(): Promise<Feira[]> {
@@ -149,6 +150,10 @@ export async function excluirFeira(id: number): Promise<void> {
 
 export async function criarExpositor(feiraId: number, dados: Partial<Expositor>): Promise<Expositor> {
   return op(`/api/op/feiras/${feiraId}/expositores`, { method: 'POST', body: JSON.stringify(dados) })
+}
+
+export async function atualizarExpositor(id: number, dados: Partial<Expositor>): Promise<Expositor> {
+  return op(`/api/op/expositores/${id}`, { method: 'PUT', body: JSON.stringify(dados) })
 }
 
 export async function excluirExpositor(id: number): Promise<void> {
